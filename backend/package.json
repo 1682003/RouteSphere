@@ -1,26 +1,32 @@
-﻿{
-  "name": "routesphere-backend",
-  "version": "1.0.0",
-  "private": true,
-  "type": "module",
-  "description": "RouteSphere logistics REST API - Assessment 02",
-  "scripts": {
-    "dev": "node --watch src/server.js",
-    "start": "node src/server.js",
-    "test": "node --test",
-    "test:report": "node --test --test-reporter=spec"
-  },
-  "engines": {
-    "node": ">=20"
-  },
-  "dependencies": {
-    "cors": "^2.8.5",
-    "express": "^5.1.0",
-    "express-rate-limit": "^8.1.0",
-    "helmet": "^8.1.0",
-    "zod": "^4.1.12"
-  },
-  "devDependencies": {
-    "supertest": "^7.1.4"
-  }
+{
+    "name": "routesphere-backend",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "description": "RouteSphere logistics REST API - Assessments 02 and 03",
+    "scripts": {
+        "dev": "node --env-file=.env --watch src/server.js",
+        "start": "node --env-file=.env src/server.js",
+        "test": "node --env-file=.env --test --test-concurrency=1",
+        "test:report": "node --env-file=.env --test --test-concurrency=1 --test-reporter=spec",
+        "db:up": "docker compose up -d",
+        "db:down": "docker compose down",
+        "db:migrate": "node --env-file=.env scripts/migrate.js",
+        "db:seed": "node --env-file=.env scripts/seed.js",
+        "db:status": "node --env-file=.env scripts/db-status.js"
+    },
+    "engines": {
+        "node": ">=20"
+    },
+    "dependencies": {
+        "cors": "^2.8.5",
+        "express": "^5.1.0",
+        "express-rate-limit": "^8.1.0",
+        "helmet": "^8.1.0",
+        "pg": "^8.23.1",
+        "zod": "^4.1.12"
+    },
+    "devDependencies": {
+        "supertest": "^7.1.4"
+    }
 }

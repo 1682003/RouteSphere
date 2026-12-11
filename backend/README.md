@@ -1,11 +1,37 @@
 ﻿# RouteSphere Backend
 
-Assessment 02 — Logistics Backend APIs.
+Express backend for the RouteSphere logistics platform.
 
-See `docs/API.md` for API endpoints, payloads, status transitions and limitations.
+## Assessments
 
-Run:
+- Assessment 02 — Logistics Backend APIs: `docs/API.md`
+- Assessment 03 — PostgreSQL, pgvector and document retrieval: `docs/DATABASE.md`
 
-    npm install
-    npm test
-    npm run dev
+## Local development
+
+Install dependencies:
+
+`npm install`
+
+Start backend:
+
+`npm run dev`
+
+Run tests:
+
+`npm test`
+
+Check database:
+
+`npm run db:status`
+
+Run migrations:
+
+`npm run db:migrate`
+
+Seed database:
+
+`npm run db:seed`
+
+See the relevant assessment documentation before configuring the database
+or embedding provider.

@@ -1,0 +1,22 @@
+﻿services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: routesphere-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: routesphere
+      POSTGRES_USER: routesphere_app
+      POSTGRES_PASSWORD: routesphere_dev_password
+    ports:
+      - "55434:5432"
+    volumes:
+      - routesphere_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U routesphere_app -d routesphere"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  routesphere_postgres_data:
+

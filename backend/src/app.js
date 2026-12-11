@@ -12,6 +12,7 @@ import {
 
 import logisticsRoutes from "./modules/logistics.routes.js";
 import aiRoutes from "./modules/ai.routes.js";
+import databaseRoutes from "./db/database.routes.js";
 
 export function createApp() {
   const app = express();
@@ -23,7 +24,13 @@ export function createApp() {
   app.use(cors({
     origin: env.CORS_ORIGIN.split(",").map((value) => value.trim()),
     methods: ["GET", "POST", "PATCH", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "X-Request-ID"]
+    allowedHeaders: [
+      "Content-Type",
+      "Authorization",
+      "X-Request-ID",
+      "X-Tenant-ID",
+      "X-User-Role"
+    ]
   }));
 
   app.use(express.json({
@@ -47,6 +54,14 @@ export function createApp() {
     legacyHeaders: false
   }));
 
+  app.use("/api/v1/db", rateLimit({
+    windowMs: 60 * 1000,
+    limit: 60,
+    standardHeaders: "draft-8",
+    legacyHeaders: false
+  }));
+
+  app.use("/api/v1/db", databaseRoutes);
   app.use("/api/v1", logisticsRoutes);
   app.use("/api/v1/ai", aiRoutes);
 

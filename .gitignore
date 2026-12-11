@@ -24,3 +24,5 @@
 
 # Deployment
 .vercel/
+*.backup
+!**/.env.example
