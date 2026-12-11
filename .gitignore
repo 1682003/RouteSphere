@@ -1,0 +1,26 @@
+﻿# Dependencies
+**/node_modules/
+
+# Next.js
+**/.next/
+**/out/
+
+# Playwright
+**/playwright-report/
+**/test-results/
+**/playwright/.cache/
+
+# Build and coverage
+**/coverage/
+**/dist/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Deployment
+.vercel/
