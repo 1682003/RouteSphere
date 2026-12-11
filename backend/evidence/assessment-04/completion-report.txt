@@ -1,0 +1,4 @@
+Database status: PASS
+Database migration command: PASS
+Runtime role and RLS verification: PASS
+Refresh-token table: VERIFIED

@@ -1,4 +1,4 @@
-﻿import express from "express";
+import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
@@ -13,12 +13,17 @@ import {
 import logisticsRoutes from "./modules/logistics.routes.js";
 import aiRoutes from "./modules/ai.routes.js";
 import databaseRoutes from "./db/database.routes.js";
+import authRoutes from "./auth/auth.routes.js";
+
+import {
+  authenticate,
+  authorizeDatabaseRequest
+} from "./auth/middleware.js";
 
 export function createApp() {
   const app = express();
 
   app.disable("x-powered-by");
-
   app.use(helmet());
 
   app.use(cors({
@@ -27,22 +32,30 @@ export function createApp() {
     allowedHeaders: [
       "Content-Type",
       "Authorization",
-      "X-Request-ID",
-      "X-Tenant-ID",
-      "X-User-Role"
+      "X-Request-ID"
     ]
   }));
 
-  app.use(express.json({
-    limit: "1mb",
-    strict: true
-  }));
-
+  app.use(express.json({ limit: "1mb", strict: true }));
   app.use(requestContext);
 
   app.use("/api/", rateLimit({
     windowMs: 60 * 1000,
     limit: 120,
+    standardHeaders: "draft-8",
+    legacyHeaders: false
+  }));
+
+  app.use("/api/v1/auth/login", rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: "draft-8",
+    legacyHeaders: false
+  }));
+
+  app.use("/api/v1/auth", rateLimit({
+    windowMs: 60 * 1000,
+    limit: 30,
     standardHeaders: "draft-8",
     legacyHeaders: false
   }));
@@ -61,9 +74,52 @@ export function createApp() {
     legacyHeaders: false
   }));
 
+  app.use("/api/v1/auth", authRoutes);
+
+  // Public health check only. Every tenant API requires authentication
+  // followed by an explicit server-side role authorization policy.
+  app.use("/api/v1/db", (req, res, next) => {
+    if (req.path === "/health") return next();
+    return authenticate(req, res, next);
+  });
+
+  app.use("/api/v1/db", (req, res, next) => {
+    if (req.path === "/health") return next();
+    return authorizeDatabaseRequest(req, res, next);
+  });
+
   app.use("/api/v1/db", databaseRoutes);
-  app.use("/api/v1", logisticsRoutes);
-  app.use("/api/v1/ai", aiRoutes);
+
+  /*
+   * The old in-memory logistics API has no tenant isolation.
+   * It is disabled by default, even for authenticated users.
+   * Explicit development-only opt-in is required.
+   */
+  if (
+    env.NODE_ENV !== "production" &&
+    env.AUTH_ALLOW_LEGACY_API
+  ) {
+    app.use("/api/v1", logisticsRoutes);
+  } else {
+    app.use("/api/v1", (req, res, next) => {
+      if (
+        req.path.startsWith("/auth") ||
+        req.path.startsWith("/db") ||
+        req.path.startsWith("/ai")
+      ) {
+        return next();
+      }
+
+      return res.status(503).json({
+        error: {
+          code: "LEGACY_API_DISABLED",
+          message: "This legacy API is unavailable until tenant-scoped persistence is implemented."
+        }
+      });
+    });
+  }
+
+  app.use("/api/v1/ai", authenticate, aiRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

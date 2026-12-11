@@ -5,49 +5,49 @@ import request from "supertest";
 import { createApp } from "../../src/app.js";
 import { pool } from "../../src/db/pool.js";
 
+import {
+  adminPool,
+  createTestTenant,
+  deleteTestTenant
+} from "../helpers/authTestUtils.js";
+
 const app = createApp();
 
-const tenantA = "11111111-1111-4111-8111-111111111111";
-const tenantB = "22222222-2222-4222-8222-222222222222";
+let fixtureA;
+let fixtureB;
 
-const adminHeaders = {
-  "x-tenant-id": tenantA,
-  "x-user-role": "admin"
-};
+let tenantA;
+let tenantB;
 
-const driverHeaders = {
-  "x-tenant-id": tenantA,
-  "x-user-role": "driver"
-};
-
-const otherTenantHeaders = {
-  "x-tenant-id": tenantB,
-  "x-user-role": "admin"
-};
+let adminHeaders;
+let driverHeaders;
+let otherTenantHeaders;
 
 let shipmentId;
 let documentId;
 
 before(async () => {
-  await pool.query(`
-    INSERT INTO tenants (id, name, slug)
-    VALUES ($1, 'RouteSphere Isolation Test', 'routesphere-isolation-test')
-    ON CONFLICT (id) DO NOTHING
-  `, [tenantB]);
+  fixtureA = await createTestTenant(app, {
+    roles: ["admin", "driver"]
+  });
 
-  await pool.query(`
-    INSERT INTO tenants (id, name, slug)
-    VALUES ($1, 'RouteSphere Demo', 'routesphere-demo')
-    ON CONFLICT (id) DO NOTHING
-  `, [tenantA]);
+  fixtureB = await createTestTenant(app, {
+    roles: ["admin"]
+  });
+
+  tenantA = fixtureA.tenant;
+  tenantB = fixtureB.tenant;
+
+  adminHeaders = fixtureA.users.admin.headers;
+  driverHeaders = fixtureA.users.driver.headers;
+  otherTenantHeaders = fixtureB.users.admin.headers;
 });
 
 after(async () => {
-  await pool.query(
-    "DELETE FROM tenants WHERE id = $1",
-    [tenantB]
-  );
+  await deleteTestTenant(tenantA?.id);
+  await deleteTestTenant(tenantB?.id);
 
+  await adminPool.end();
   await pool.end();
 });
 
@@ -60,13 +60,14 @@ test("01 - PostgreSQL and pgvector are available", async () => {
   assert.equal(response.body.data.pgvectorEnabled, true);
 });
 
-test("02 - Database tenant context is resolved", async () => {
+test("02 - Database tenant context is resolved from JWT", async () => {
   const response = await request(app)
     .get("/api/v1/db/tenant-context")
     .set(adminHeaders);
 
   assert.equal(response.status, 200);
-  assert.equal(response.body.data.tenant.id, tenantA);
+  assert.equal(response.body.data.tenant.id, tenantA.id);
+  assert.equal(response.body.data.role, "admin");
 });
 
 test("03 - Shipment is persisted in PostgreSQL", async () => {
@@ -104,14 +105,16 @@ test("05 - Different tenant cannot retrieve another tenant shipment", async () =
   assert.equal(response.status, 404);
 });
 
-test("06 - Invalid tenant context is rejected", async () => {
+test("06 - Client-supplied tenant context cannot override JWT", async () => {
   const response = await request(app)
-    .get("/api/v1/db/shipments")
-    .set("x-tenant-id", "not-a-uuid")
-    .set("x-user-role", "admin");
+    .get("/api/v1/db/tenant-context")
+    .set(adminHeaders)
+    .set("X-Tenant-ID", "not-a-uuid")
+    .set("X-User-Role", "driver");
 
-  assert.equal(response.status, 400);
-  assert.equal(response.body.error.code, "INVALID_TENANT_CONTEXT");
+  assert.equal(response.status, 200);
+  assert.equal(response.body.data.tenant.id, tenantA.id);
+  assert.equal(response.body.data.role, "admin");
 });
 
 test("07 - PostgreSQL status transitions are persisted", async () => {

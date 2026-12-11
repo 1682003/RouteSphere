@@ -106,6 +106,44 @@ router.get("/health", (req, res) => {
   });
 });
 
+
+// DASHBOARD SUMMARY
+router.get("/dashboard", (req, res) => {
+  const shipments = store.shipments;
+  const vehicles = store.vehicles;
+  const drivers = store.drivers;
+
+  const countByStatus = shipments.reduce((counts, shipment) => {
+    counts[shipment.status] = (counts[shipment.status] || 0) + 1;
+    return counts;
+  }, {});
+
+  res.json({
+    data: {
+      totalShipments: shipments.length,
+      activeShipments: shipments.filter(
+        (item) => !["Delivered", "Cancelled"].includes(item.status)
+      ).length,
+      deliveredShipments: shipments.filter(
+        (item) => item.status === "Delivered"
+      ).length,
+      totalVehicles: vehicles.length,
+      activeVehicles: vehicles.filter(
+        (item) => item.status === "Active"
+      ).length,
+      totalDrivers: drivers.length,
+      availableDrivers: drivers.filter(
+        (item) => item.status === "Available"
+      ).length,
+      shipmentsByStatus: countByStatus,
+      totalTrackingEvents: store.trackingEvents.length,
+      pendingMaintenance: store.maintenanceRecords.filter(
+        (item) => item.status !== "Completed"
+      ).length
+    },
+    requestId: req.requestId
+  });
+});
 // SHIPMENTS
 router.get("/shipments", (req, res) => {
   const { status, q } = req.query;
@@ -432,3 +470,4 @@ router.post("/maintenance", validateBody(maintenanceSchema), (req, res) => {
 });
 
 export default router;
+

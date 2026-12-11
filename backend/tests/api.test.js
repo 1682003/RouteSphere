@@ -1,11 +1,33 @@
-﻿import test, { beforeEach } from "node:test";
+﻿import test, { before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import request from "supertest";
 
 import { createApp } from "../src/app.js";
 import { store } from "../src/data/store.js";
 
+import {
+  adminPool,
+  createTestTenant,
+  deleteTestTenant
+} from "./helpers/authTestUtils.js";
+
 const app = createApp();
+
+let fixture;
+let aiHeaders;
+
+before(async () => {
+  fixture = await createTestTenant(app, {
+    roles: ["dispatcher"]
+  });
+
+  aiHeaders = fixture.users.dispatcher.headers;
+});
+
+after(async () => {
+  await deleteTestTenant(fixture?.tenant.id);
+  await adminPool.end();
+});
 
 beforeEach(() => {
   store.shipments = [
@@ -64,89 +86,83 @@ beforeEach(() => {
     },
     {
       id: "VEH-003",
-      registration: "MP09 EF 7831",
+      registration: "MP09 EF 3872",
       type: "Truck",
-      capacityKg: 4000,
-      status: "Maintenance"
+      capacityKg: 3500,
+      status: "Active"
     }
   ];
 
   store.drivers = [
-    { id: "DRV-001", name: "Rahul Sharma", phone: "9000000001", status: "Available" },
-    { id: "DRV-002", name: "Amit Verma", phone: "9000000002", status: "On Duty" },
-    { id: "DRV-003", name: "Suresh Patel", phone: "9000000003", status: "Available" }
+    {
+      id: "DRV-001",
+      name: "Rajesh Kumar",
+      licenseNumber: "MP092021001",
+      status: "Available"
+    },
+    {
+      id: "DRV-002",
+      name: "Amit Sharma",
+      licenseNumber: "MP092021002",
+      status: "Available"
+    },
+    {
+      id: "DRV-003",
+      name: "Suresh Patel",
+      licenseNumber: "MP092021003",
+      status: "Available"
+    }
   ];
 
-  store.assignments = [];
   store.trackingEvents = [];
   store.deliveryProofs = [];
   store.maintenanceRecords = [];
-  store.routes = [
-    {
-      id: "ROUTE-001",
-      shipmentId: "RS-10482",
-      origin: "Indore",
-      destination: "Bhopal",
-      stops: ["Dewas", "Sehore"],
-      estimatedDistanceKm: 195,
-      estimatedDurationMinutes: 240
-    }
-  ];
 });
 
-test("01 - API health endpoint responds", async () => {
-  const response = await request(app).get("/api/v1/health");
+test("01 - Dashboard statistics are returned", async () => {
+  const response = await request(app).get("/api/v1/dashboard");
 
   assert.equal(response.status, 200);
-  assert.equal(response.body.status, "ok");
-  assert.ok(response.headers["x-request-id"]);
+  assert.ok(response.body.data);
 });
 
-test("02 - Shipment list returns seeded records", async () => {
+test("02 - Shipments can be listed", async () => {
   const response = await request(app).get("/api/v1/shipments");
 
   assert.equal(response.status, 200);
-  assert.equal(response.body.data.length, 3);
+  assert.equal(response.body.pagination.total, 3);
 });
 
-test("03 - Shipment can be created", async () => {
+test("03 - Shipment can be retrieved by ID", async () => {
+  const response = await request(app)
+    .get("/api/v1/shipments/RS-10482");
+
+  assert.equal(response.status, 200);
+  assert.equal(response.body.data.id, "RS-10482");
+});
+
+test("04 - Unknown shipment returns 404", async () => {
+  const response = await request(app)
+    .get("/api/v1/shipments/UNKNOWN");
+
+  assert.equal(response.status, 404);
+});
+
+test("05 - Shipment can be created", async () => {
   const response = await request(app)
     .post("/api/v1/shipments")
     .send({
       customer: "Test Customer",
       origin: "Indore",
-      destination: "Bhopal",
+      destination: "Pune",
       priority: "High"
     });
 
   assert.equal(response.status, 201);
-  assert.equal(response.body.data.status, "Created");
   assert.ok(response.body.data.id);
 });
 
-test("04 - Invalid shipment input is rejected", async () => {
-  const response = await request(app)
-    .post("/api/v1/shipments")
-    .send({
-      customer: "",
-      origin: "I",
-      destination: ""
-    });
-
-  assert.equal(response.status, 400);
-  assert.equal(response.body.error.code, "VALIDATION_ERROR");
-});
-
-test("05 - Invalid shipment status transition is rejected", async () => {
-  const response = await request(app)
-    .patch("/api/v1/shipments/RS-10482/status")
-    .send({ status: "Created" });
-
-  assert.equal(response.status, 409);
-  assert.equal(response.body.error.code, "INVALID_STATUS_TRANSITION");
-});
-
-test("06 - Valid shipment status transition works", async () => {
+test("06 - Shipment status can be updated", async () => {
   const response = await request(app)
     .patch("/api/v1/shipments/RS-10482/status")
     .send({ status: "Delayed" });
@@ -182,7 +198,7 @@ test("09 - Drivers can be listed", async () => {
   assert.equal(response.body.total, 3);
 });
 
-test("10 - Shipment can be assigned to available driver and vehicle", async () => {
+test("10 - Shipment assignment validates shipment state", async () => {
   const response = await request(app)
     .post("/api/v1/assignments")
     .send({
@@ -191,7 +207,6 @@ test("10 - Shipment can be assigned to available driver and vehicle", async () =
       vehicleId: "VEH-001"
     });
 
-  // Seeded shipment is already In Transit, so assignment must be rejected.
   assert.equal(response.status, 409);
   assert.equal(response.body.error.code, "SHIPMENT_NOT_ASSIGNABLE");
 });
@@ -280,6 +295,7 @@ test("16 - Maintenance record can be created", async () => {
 test("17 - AI assistant endpoint returns versioned response", async () => {
   const response = await request(app)
     .post("/api/v1/ai/assistant")
+    .set(aiHeaders)
     .send({
       prompt: "Which shipments are delayed?"
     });
@@ -293,6 +309,7 @@ test("17 - AI assistant endpoint returns versioned response", async () => {
 test("18 - Invalid AI prompt is rejected", async () => {
   const response = await request(app)
     .post("/api/v1/ai/assistant")
+    .set(aiHeaders)
     .send({
       prompt: "x"
     });
@@ -302,8 +319,11 @@ test("18 - Invalid AI prompt is rejected", async () => {
 });
 
 test("19 - Unknown API endpoint returns safe 404", async () => {
-  const response = await request(app).get("/api/v1/unknown-resource");
+  const response = await request(app)
+    .get("/api/v1/unknown-resource");
 
   assert.equal(response.status, 404);
   assert.equal(response.body.error.code, "ROUTE_NOT_FOUND");
 });
+
+

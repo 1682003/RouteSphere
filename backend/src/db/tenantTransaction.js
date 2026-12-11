@@ -12,30 +12,43 @@ const ALLOWED_ROLES = new Set([
 ]);
 
 export function resolveTenantContext(req) {
-  const tenantId =
-    req.get("x-tenant-id") ||
-    process.env.DEFAULT_TENANT_ID;
-
-  const role =
-    req.get("x-user-role") ||
-    process.env.DEFAULT_USER_ROLE ||
-    "admin";
-
-  if (!tenantId || !UUID_PATTERN.test(tenantId)) {
-    const error = new Error("A valid tenant context is required.");
-    error.status = 400;
-    error.code = "INVALID_TENANT_CONTEXT";
-    throw error;
+  if (req.auth) {
+    return {
+      tenantId: req.auth.tenantId,
+      role: req.auth.role,
+      userId: req.auth.userId
+    };
   }
 
-  if (!ALLOWED_ROLES.has(role)) {
-    const error = new Error("The supplied development role is invalid.");
-    error.status = 400;
-    error.code = "INVALID_ROLE_CONTEXT";
-    throw error;
+  // Compatibility mode for existing local integration tests only.
+  if (
+    process.env.NODE_ENV !== "production" &&
+    process.env.AUTH_ALLOW_LEGACY_HEADERS === "true"
+  ) {
+    const tenantId = req.get("x-tenant-id");
+    const role = req.get("x-user-role") || "admin";
+
+    if (!tenantId || !UUID_PATTERN.test(tenantId)) {
+      const error = new Error("A valid tenant context is required.");
+      error.status = 400;
+      error.code = "INVALID_TENANT_CONTEXT";
+      throw error;
+    }
+
+    if (!ALLOWED_ROLES.has(role)) {
+      const error = new Error("The supplied development role is invalid.");
+      error.status = 400;
+      error.code = "INVALID_ROLE_CONTEXT";
+      throw error;
+    }
+
+    return { tenantId, role, userId: null };
   }
 
-  return { tenantId, role };
+  const error = new Error("Authentication is required.");
+  error.status = 401;
+  error.code = "UNAUTHORIZED";
+  throw error;
 }
 
 export async function withTenantTransaction(context, callback) {
