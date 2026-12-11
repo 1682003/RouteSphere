@@ -1,0 +1,36 @@
+﻿{
+  "depot": {
+    "latitude": 22.7196,
+    "longitude": 75.8577
+  },
+  "vehicle_capacity": 100,
+  "average_speed_kmh": 35,
+  "departure_minute": 480,
+  "return_to_depot": true,
+  "stops": [
+    {
+      "stop_id": "SHIP-001",
+      "location": {"latitude": 22.7250, "longitude": 75.8650},
+      "demand": 20,
+      "window_start": 480,
+      "window_end": 700,
+      "service_minutes": 5
+    },
+    {
+      "stop_id": "SHIP-002",
+      "location": {"latitude": 22.7300, "longitude": 75.8700},
+      "demand": 30,
+      "window_start": 480,
+      "window_end": 720,
+      "service_minutes": 10
+    },
+    {
+      "stop_id": "SHIP-003",
+      "location": {"latitude": 22.7100, "longitude": 75.8500},
+      "demand": 15,
+      "window_start": 480,
+      "window_end": 750,
+      "service_minutes": 5
+    }
+  ]
+}

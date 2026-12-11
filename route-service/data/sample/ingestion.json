@@ -1,0 +1,26 @@
+﻿{
+  "dataset_version": "1.0.0",
+  "provenance": "Synthetic logistics records for RouteSphere Assessment 05",
+  "records": [
+    {
+      "record_id": "SAMPLE-DOC-001",
+      "source": "synthetic-shipment",
+      "text": "Shipment RS-001 is assigned to vehicle DEMO-VAN-01 for delivery.",
+      "metadata": {
+        "tenant": "demo",
+        "record_type": "shipment"
+      },
+      "dataset_version": "1.0.0"
+    },
+    {
+      "record_id": "SAMPLE-DOC-002",
+      "source": "synthetic-fleet",
+      "text": "Vehicle DEMO-VAN-01 has a sample capacity of one hundred units.",
+      "metadata": {
+        "tenant": "demo",
+        "record_type": "vehicle"
+      },
+      "dataset_version": "1.0.0"
+    }
+  ]
+}

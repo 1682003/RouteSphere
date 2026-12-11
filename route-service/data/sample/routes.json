@@ -1,0 +1,38 @@
+﻿{
+  "dataset_version": "1.0.0",
+  "provenance": "Synthetic demonstration data created for RouteSphere Assessment 05",
+  "limitations": [
+    "Not real customer or shipment data",
+    "Coordinates are demonstration locations",
+    "No live traffic or road-network data"
+  ],
+  "vehicle": {
+    "vehicle_id": "DEMO-VAN-01",
+    "start_lat": 22.7196,
+    "start_lon": 75.8577,
+    "capacity": 100,
+    "speed_kmh": 30,
+    "start_time_min": 480,
+    "return_to_depot": true
+  },
+  "stops": [
+    {
+      "stop_id": "DEMO-STOP-01",
+      "lat": 22.725,
+      "lon": 75.86,
+      "demand": 20,
+      "window_start_min": 480,
+      "window_end_min": 900,
+      "service_minutes": 5
+    },
+    {
+      "stop_id": "DEMO-STOP-02",
+      "lat": 22.73,
+      "lon": 75.87,
+      "demand": 30,
+      "window_start_min": 480,
+      "window_end_min": 900,
+      "service_minutes": 10
+    }
+  ]
+}

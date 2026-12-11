@@ -1,0 +1,20 @@
+﻿{
+  "records": [
+    {
+      "record_id": "SHIPMENT-DEMO-001",
+      "tenant_id": "TENANT-DEMO",
+      "source_type": "shipment",
+      "content": "Shipment SHIPMENT-DEMO-001 is scheduled for delivery in Indore. The delivery window is 09:00 to 12:00. The assigned vehicle has sufficient capacity.",
+      "source_version": "1"
+    },
+    {
+      "record_id": "DRIVER-DEMO-001",
+      "tenant_id": "TENANT-DEMO",
+      "source_type": "driver",
+      "content": "Driver DEMO-001 is assigned to the morning delivery shift.",
+      "source_version": "1"
+    }
+  ],
+  "chunk_size": 500,
+  "overlap": 50
+}

@@ -1,0 +1,30 @@
+{
+  "benchmark": "routesphere-route-optimization",
+  "algorithm": "greedy_nearest_feasible",
+  "algorithm_version": "1.0.0",
+  "input_stops": 100,
+  "completed_stops": 100,
+  "repetitions": 5,
+  "elapsed_ms": {
+    "samples": [
+      21.976,
+      19.809,
+      19.154,
+      17.924,
+      18.33
+    ],
+    "minimum": 17.924,
+    "median": 19.154,
+    "mean": 19.439,
+    "maximum": 21.976
+  },
+  "total_distance_km": 22.467,
+  "total_travel_minutes": 38.51,
+  "python_version": "3.12.0",
+  "platform": "Windows-11-10.0.22621-SP0",
+  "limitations": [
+    "Local microbenchmark; not a production performance guarantee.",
+    "Synthetic coordinates and delivery data.",
+    "Does not measure network, database, or road-routing latency."
+  ]
+}

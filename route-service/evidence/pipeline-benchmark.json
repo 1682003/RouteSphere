@@ -1,0 +1,33 @@
+{
+  "benchmark": "routesphere-ingestion-pipeline",
+  "dataset_version": "1.0.0",
+  "input_records": 100,
+  "initial_run": {
+    "elapsed_ms": 481.352,
+    "processed": 100,
+    "failed": 0,
+    "chunks": 100
+  },
+  "idempotent_resume": {
+    "elapsed_ms": 77.713,
+    "resumed": true,
+    "duplicate_count": 100,
+    "failed": 0
+  },
+  "timing_summary_ms": {
+    "minimum": 77.713,
+    "median": 279.533,
+    "maximum": 481.352
+  },
+  "validation": {
+    "all_records_processed": true,
+    "zero_initial_failures": true,
+    "repeat_request_is_idempotent": true
+  },
+  "limitations": [
+    "Synthetic benchmark records.",
+    "Local filesystem benchmark; excludes network and database latency.",
+    "Deterministic SHA-256 features are not semantic embeddings.",
+    "Results are environment-specific and not production guarantees."
+  ]
+}
