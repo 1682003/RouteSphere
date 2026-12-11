@@ -85,10 +85,10 @@ async function migrate() {
           continue;
         }
 
-        const sql = await fs.readFile(
+        const sql = (await fs.readFile(
           path.join(migrationsDirectory, file),
           "utf8"
-        );
+        )).replace(/^\uFEFF/, "");
 
         console.log(`APPLY ${file}`);
 
@@ -116,7 +116,7 @@ async function migrate() {
       }
     }
 
-    console.error("Database migration failed:", error.message);
+    console.error("Database migration failed:", error.message, error.code ? `PostgreSQL code: ${error.code}` : "", error.detail || "", error.constraint || "");
     process.exitCode = 1;
   } finally {
     if (client) {

@@ -1,32 +1,35 @@
 {
-    "name": "routesphere-backend",
-    "version": "1.0.0",
-    "private": true,
-    "type": "module",
-    "description": "RouteSphere logistics REST API - Assessments 02 and 03",
-    "scripts": {
-        "dev": "node --env-file=.env --watch src/server.js",
-        "start": "node --env-file=.env src/server.js",
-        "test": "node --env-file=.env --test --test-concurrency=1",
-        "test:report": "node --env-file=.env --test --test-concurrency=1 --test-reporter=spec",
-        "db:up": "docker compose up -d",
-        "db:down": "docker compose down",
-        "db:migrate": "node --env-file=.env scripts/migrate.js",
-        "db:seed": "node --env-file=.env scripts/seed.js",
-        "db:status": "node --env-file=.env scripts/db-status.js"
-    },
-    "engines": {
-        "node": ">=20"
-    },
-    "dependencies": {
-        "cors": "^2.8.5",
-        "express": "^5.1.0",
-        "express-rate-limit": "^8.1.0",
-        "helmet": "^8.1.0",
-        "pg": "^8.23.1",
-        "zod": "^4.1.12"
-    },
-    "devDependencies": {
-        "supertest": "^7.1.4"
-    }
+    "name":  "routesphere-backend",
+    "version":  "1.0.0",
+    "private":  true,
+    "type":  "module",
+    "description":  "RouteSphere logistics API - Assessments 02, 03 and 04",
+    "scripts":  {
+                    "dev":  "node --env-file=.env --watch src/server.js",
+                    "start":  "node --env-file=.env src/server.js",
+                    "test":  "node --env-file=.env --test --test-concurrency=1",
+                    "test:report":  "node --env-file=.env --test --test-concurrency=1 --test-reporter=spec",
+                    "db:up":  "docker compose up -d",
+                    "db:down":  "docker compose down",
+                    "db:migrate":  "node --env-file=.env scripts/migrate.js",
+                    "db:seed":  "node --env-file=.env scripts/seed.js",
+                    "db:status":  "node --env-file=.env scripts/db-status.js",
+                    "auth:provision":  "node --env-file=.env scripts/provision-admin.js"
+                },
+    "engines":  {
+                    "node":  "\u003e=20"
+                },
+    "dependencies":  {
+                         "bcryptjs":  "^3.0.3",
+                         "cors":  "^2.8.5",
+                         "express":  "^5.1.0",
+                         "express-rate-limit":  "^8.1.0",
+                         "helmet":  "^8.1.0",
+                         "jsonwebtoken":  "^9.0.3",
+                         "pg":  "^8.23.1",
+                         "zod":  "^4.1.12"
+                     },
+    "devDependencies":  {
+                            "supertest":  "^7.1.4"
+                        }
 }
