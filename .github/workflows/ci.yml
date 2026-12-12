@@ -368,7 +368,7 @@ jobs:
       - frontend
       - backend
       - route-service
-      - tracking
+      - tracking-service
       - security
 
     steps:
@@ -405,6 +405,4 @@ jobs:
           context: ./services/tracking
           push: false
           tags: routesphere-tracking:ci
-
-
 
