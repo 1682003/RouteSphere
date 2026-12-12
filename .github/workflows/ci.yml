@@ -99,7 +99,7 @@ jobs:
       AI_PROVIDER: mock
       EMBEDDING_PROVIDER: mock
       AUTH_ALLOW_LEGACY_HEADERS: "false"
-      AUTH_ALLOW_LEGACY_API: "false"
+      AUTH_ALLOW_LEGACY_API: "true"
 
     steps:
       - name: Checkout
@@ -129,7 +129,7 @@ jobs:
           AI_PROVIDER=mock
           EMBEDDING_PROVIDER=mock
           AUTH_ALLOW_LEGACY_HEADERS=false
-          AUTH_ALLOW_LEGACY_API=false
+          AUTH_ALLOW_LEGACY_API=true
           ENV
 
       - name: Verify PostgreSQL
@@ -278,6 +278,7 @@ jobs:
         env:
           ENVIRONMENT: test
           ROUTE_SERVICE_TOKEN: routesphere-ci-test-token
+          PYTHONPATH: ${{ github.workspace }}/route-service:${{ github.workspace }}/route-service/src
         run: pytest -v --junitxml=route-service-test-results.xml
 
       - name: Upload test report
@@ -316,6 +317,7 @@ jobs:
         env:
           ENVIRONMENT: test
           SERVICE_API_KEY: routesphere-ci-test-token
+          PYTHONPATH: ${{ github.workspace }}/services/tracking:${{ github.workspace }}/services/tracking/src
         run: pytest -v --ignore=tests/test_database_integration.py --junitxml=tracking-test-results.xml
 
       - name: Upload test report
@@ -405,4 +407,3 @@ jobs:
           context: ./services/tracking
           push: false
           tags: routesphere-tracking:ci
-
