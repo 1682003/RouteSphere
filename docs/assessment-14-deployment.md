@@ -1,53 +1,63 @@
-﻿# Assessment 14 — Deployment and Operations
+# Assessment 14 — Deployment and Reverse Proxy
 
-## Current application services
-The Docker Compose stack defines:
-- backend
-- route-service
-- tracking
-- frontend
-- migrate
+## Deployment artifacts
 
-The stack uses health checks and restart policies on application
-services. PostgreSQL is connected through the existing external
-Docker network/database arrangement.
-
-## Local deployment verification
-
-From the repository root:
-
-    docker compose config
-    docker compose ps
-    docker compose up -d --build
-    docker compose ps
-
-Health endpoints:
-- Backend: http://localhost:14010/api/v1/db/health
-- Route service: http://localhost:18001/health
-- Tracking: http://localhost:18010/health
-- Frontend: http://localhost:13310
-
-## Reverse proxy
-Nginx configuration:
 - deployment/nginx/routesphere.conf
+- deployment/nginx/Dockerfile
+- evidence/assessment-14/deployment-validation.txt
 
-The configuration expects Nginx to be attached to the same Docker
-network and able to resolve the Compose service names.
+## Docker internal service addresses
 
-Before production use:
-1. Confirm the actual internal container ports.
-2. Validate the Nginx configuration with nginx -t.
-3. Configure DNS and TLS certificates.
-4. Configure firewall rules and restrict direct service ports.
-5. Configure PostgreSQL backups and test a restore.
-6. Store production secrets in a secret manager.
-7. Monitor health checks, logs, disk and database capacity.
+| Component | Address |
+|---|---|
+| Frontend | frontend:3000 |
+| Express backend | backend:4000 |
+| Route Optimization | route-service:8001 |
+| Tracking | tracking:8010 |
 
-## Deployment status
-This repository contains deployment configuration and operational
-instructions. It does not establish that the application has been
-deployed to a public cloud, has a public DNS name, or has live HTTPS.
-Those require an actual target environment and deployment verification.
+## Reverse proxy routing
 
-Do not remove the external PostgreSQL volume or network during
-deployment or troubleshooting.
+- /api/* forwards requests to the Express backend.
+- Other browser requests forward to the Next.js frontend.
+- Route Optimization and Tracking are declared as internal upstreams.
+
+## Build
+
+Run from the repository root:
+
+    docker build -f deployment/nginx/Dockerfile -t routesphere-nginx:local .
+
+## Run
+
+    docker run -d --name routesphere-nginx --network routesphere_network -p 127.0.0.1:8080:80 routesphere-nginx:local
+
+## Health endpoint
+
+    Invoke-RestMethod http://127.0.0.1:8080/nginx-health
+
+Expected response: ok
+
+## Cleanup
+
+    docker rm -f routesphere-nginx
+
+Only remove the optional proxy container created for this assessment.
+
+## Security and limitations
+
+- Nginx server version tokens are disabled.
+- Basic security response headers are configured.
+- Forwarded client and protocol headers are preserved.
+- Request body size is limited to 10 MB.
+- The configuration listens on HTTP port 80.
+- TLS certificates and HTTPS termination are not configured.
+- Public cloud deployment is not claimed.
+- Production deployment requires TLS, secrets management, monitoring and infrastructure validation.
+
+## Database safety
+
+This assessment does not recreate, delete or migrate PostgreSQL or its persistent volumes.
+
+## Validation
+
+See evidence/assessment-14/deployment-validation.txt.
