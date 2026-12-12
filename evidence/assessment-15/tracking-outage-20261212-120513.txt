@@ -1,0 +1,13 @@
+2026-12-12T12:05:13.9457341+05:30 INCIDENT SIMULATION STARTED
+2026-12-12T12:05:14.0014394+05:30 Scenario: temporary tracking service outage and recovery
+2026-12-12T12:05:14.0329303+05:30 Service: tracking
+2026-12-12T12:05:14.0527718+05:30 Health URL: http://127.0.0.1:18010/health
+2026-12-12T12:05:14.0668667+05:30 No database or persistent volume operations will be performed.
+2026-12-12T12:05:14.4206927+05:30 PRECHECK PASSED: tracking service healthy.
+2026-12-12T12:05:14.4443809+05:30 INJECTING INCIDENT: stopping Compose service 'tracking'.
+2026-12-12T12:05:34.0593644+05:30 DETECTION PASSED: health endpoint became unavailable.
+2026-12-12T12:05:34.0637012+05:30 RECOVERY: starting Compose service 'tracking'.
+2026-12-12T12:05:39.4500240+05:30 WAITING for service health recovery.
+2026-12-12T12:05:42.6341639+05:30 RECOVERY PASSED: tracking health endpoint is responding.
+2026-12-12T12:05:42.6383776+05:30 INCIDENT SIMULATION COMPLETED.
+2026-12-12T12:05:42.6484912+05:30 Review service logs and the recorded timestamps for the incident timeline.
