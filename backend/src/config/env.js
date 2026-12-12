@@ -1,4 +1,4 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -17,8 +17,26 @@ const envSchema = z.object({
   JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().min(60).max(900).default(600),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(30).default(7),
 
-  AUTH_ALLOW_LEGACY_HEADERS: z.coerce.boolean().default(false),
-  AUTH_ALLOW_LEGACY_API: z.coerce.boolean().default(false),
+  AUTH_ALLOW_LEGACY_HEADERS: z.preprocess(
+    (value) => {
+      if (typeof value === "string") {
+        if (value.toLowerCase() === "true") return true;
+        if (value.toLowerCase() === "false") return false;
+      }
+      return value;
+    },
+    z.boolean().default(false)
+  ),
+  AUTH_ALLOW_LEGACY_API: z.preprocess(
+    (value) => {
+      if (typeof value === "string") {
+        if (value.toLowerCase() === "true") return true;
+        if (value.toLowerCase() === "false") return false;
+      }
+      return value;
+    },
+    z.boolean().default(false)
+  ),
 
   DEFAULT_TENANT_ID: z.string().uuid().optional()
 });

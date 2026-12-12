@@ -1,0 +1,177 @@
+﻿name: routesphere
+
+services:
+
+  migrate:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: routesphere-backend:assessment09
+    restart: "no"
+    env_file:
+      - .env.docker
+    environment:
+      NODE_ENV: production
+      DATABASE_ADMIN_URL: postgresql://routesphere_app:${POSTGRES_PASSWORD}@postgres:5432/routesphere
+    command:
+      - sh
+      - -c
+      - |
+        node --input-type=module -e '
+        import pg from "pg";
+        const { Client } = pg;
+        let connected = false;
+        for (let i = 0; i < 40; i++) {
+          const client = new Client({ connectionString: process.env.DATABASE_ADMIN_URL, connectionTimeoutMillis: 3000 });
+          try {
+            await client.connect();
+            await client.end();
+            connected = true;
+            break;
+          } catch {
+            try { await client.end(); } catch {}
+            await new Promise(resolve => setTimeout(resolve, 3000));
+          }
+        }
+        if (!connected) {
+          console.error("Database did not become available.");
+          process.exit(1);
+        }
+        '
+        node scripts/migrate.js
+    networks:
+      - routesphere_network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: routesphere-backend:assessment09
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      CORS_ORIGIN: http://localhost:13310
+      DATABASE_URL: postgresql://routesphere_app:${POSTGRES_PASSWORD}@postgres:5432/routesphere
+      DB_POOL_MAX: 10
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
+      DEFAULT_TENANT_ID: ${DEFAULT_TENANT_ID}
+      TRACKING_SERVICE_URL: http://tracking:8010
+      TRACKING_SERVICE_API_KEY: ${INTERNAL_SERVICE_TOKEN}
+      AUTH_ALLOW_LEGACY_HEADERS: "false"
+      AUTH_ALLOW_LEGACY_API: "false"
+      AI_PROVIDER: mock
+      EMBEDDING_PROVIDER: mock
+    ports:
+      - "127.0.0.1:14010:4000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      tracking:
+        condition: service_started
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:4000/api/v1/db/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - routesphere_network
+
+  route-service:
+    build:
+      context: ./route-service
+      dockerfile: Dockerfile
+    image: routesphere-route-service:assessment09
+    restart: unless-stopped
+    environment:
+      ENVIRONMENT: production
+      ROUTE_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
+      ROUTE_SERVICE_DATA_DIR: /app/data/processed
+    ports:
+      - "127.0.0.1:18001:8001"
+    volumes:
+      - route_service_data:/app/data/processed
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - routesphere_network
+
+  tracking:
+    build:
+      context: ./services/tracking
+      dockerfile: Dockerfile
+    image: routesphere-tracking:assessment09
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    environment:
+      ENVIRONMENT: production
+      DATABASE_URL: postgresql://routesphere_app:${POSTGRES_PASSWORD}@postgres:5432/routesphere
+      SERVICE_API_KEY: ${INTERNAL_SERVICE_TOKEN}
+    ports:
+      - "127.0.0.1:18010:8010"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8010/health', timeout=3)"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - routesphere_network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: routesphere-frontend:assessment09
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+    ports:
+      - "127.0.0.1:13310:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    networks:
+      - routesphere_network
+
+networks:
+  routesphere_network:
+    external: true
+
+volumes:
+  route_service_data:
+    name: routesphere_route_service_data

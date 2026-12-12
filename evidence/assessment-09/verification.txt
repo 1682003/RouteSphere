@@ -1,0 +1,41 @@
+RouteSphere Assessment 09 Verification
+Timestamp: 2026-12-12 09:55:07 +05:30
+
+--- Docker Compose configuration ---
+Compose configuration: VALID
+
+--- Container status ---
+NAME                          IMAGE                                    COMMAND                  SERVICE         CREATED          STATUS                   PORTS
+routesphere-backend-1         routesphere-backend:assessment09         "docker-entrypoint.sGǪ"   backend         2 minutes ago    Up 2 minutes (healthy)   127.0.0.1:14010->4000/tcp
+routesphere-frontend-1        routesphere-frontend:assessment09        "docker-entrypoint.sGǪ"   frontend        16 minutes ago   Up 6 minutes (healthy)   127.0.0.1:13310->3000/tcp
+routesphere-route-service-1   routesphere-route-service:assessment09   "uvicorn app.main:apGǪ"   route-service   2 minutes ago    Up 2 minutes (healthy)   127.0.0.1:18001->8001/tcp
+routesphere-tracking-1        routesphere-tracking:assessment09        "uvicorn app.main:apGǪ"   tracking        2 minutes ago    Up 2 minutes (healthy)   127.0.0.1:18010->8010/tcp
+
+
+--- Backend database health ---
+{
+    "data":  {
+                 "status":  "connected",
+                 "database":  "routesphere",
+                 "postgresVersion":  "16.16 (Debian 16.16-1.pgdg13+1)",
+                 "pgvectorEnabled":  true
+             },
+    "requestId":  "2be0f2a7-db7a-4947-a9be-edac5948a820"
+}
+
+--- Frontend HTTP status ---
+HTTP 200
+
+--- Tracking health ---
+{
+    "status":  "healthy",
+    "service":  "routesphere-tracking",
+    "version":  "1.0.0"
+}
+
+--- Route service health ---
+{
+    "status":  "healthy",
+    "service":  "routesphere-route-optimization",
+    "version":  "1.0.0"
+}
