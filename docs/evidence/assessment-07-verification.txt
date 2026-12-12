@@ -1,0 +1,46 @@
+ROUTESPHERE — ASSESSMENT 07 VERIFICATION
+Assessment: Dispatch and Event Engine
+Verification date: 2026-12-12
+
+BACKEND TEST SUITE
+Command: npm test
+Result: 92 tests passed, 0 failed.
+Test runner: Node.js built-in test runner.
+Execution duration: approximately 46 seconds.
+
+DATABASE
+Database: routesphere
+PostgreSQL: 16.16
+pgvector: enabled
+Runtime role: routesphere_runtime
+Runtime role superuser: false
+Runtime role BYPASSRLS: false
+
+ROW-LEVEL SECURITY
+dispatch_events:
+  RLS enabled: true
+  FORCE RLS: true
+
+dispatch_event_receipts:
+  RLS enabled: true
+  FORCE RLS: true
+
+IMPLEMENTED CAPABILITIES
+- Transactional shipment assignment.
+- Shipment status transition validation.
+- Delayed shipment detection.
+- Durable PostgreSQL dispatch event queue.
+- Concurrent event claiming using SKIP LOCKED.
+- Processing receipts with tenant/event uniqueness.
+- Exponential retry backoff and terminal failure.
+- Tenant-scoped database operations.
+- Admin/dispatcher endpoint authorization.
+
+DOCUMENTED LIMITATIONS
+- No external notification or webhook delivery.
+- Event processing is manually invoked; no scheduled worker.
+- Producer requests do not yet support client-key deduplication.
+- Receipts prevent duplicate handling of the same event ID.
+
+Evidence records observed verification results. It does not represent
+an independent security audit or production-readiness certification.

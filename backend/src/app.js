@@ -12,6 +12,7 @@ import {
 } from "./middleware/errorHandler.js";
 
 import logisticsRoutes from "./modules/logistics.routes.js";
+import dispatchRoutes from "./modules/dispatch/dispatch.routes.js";
 import aiRoutes from "./modules/ai.routes.js";
 import databaseRoutes from "./db/database.routes.js";
 import authRoutes from "./auth/auth.routes.js";
@@ -90,6 +91,9 @@ export function createApp() {
   });
 
   app.use("/api/v1/db", databaseRoutes);
+
+  // Tenant-scoped PostgreSQL dispatch and event engine.
+  app.use("/api/v1/dispatch", dispatchRoutes);
 
   /*
    * The old in-memory logistics API has no tenant isolation.
