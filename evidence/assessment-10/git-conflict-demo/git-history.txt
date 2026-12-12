@@ -1,0 +1,6 @@
+*   53d051a fix: resolve shipment status merge conflict
+|\
+| * a8c0f4e feat: update shipment status
+* | 2b1bf83 feat: update delivered shipment status
+|/
+* 42133e1 chore: initialize conflict demonstration

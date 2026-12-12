@@ -1,0 +1,53 @@
+RouteSphere — Assessment 10: Git Collaboration
+Generated: 2026-12-12 10:00:38 +05:30
+
+BASE COMMIT
+dae4d8a
+
+FEATURE BRANCH
+master
+
+GOVERNANCE FILES
+CONTRIBUTING.md
+.github/CODEOWNERS
+.github/PULL_REQUEST_TEMPLATE.md
+.github/PULL_REQUEST_TEMPLATE/route-optimization.md
+.github/ISSUE_TEMPLATE/bug_report.yml
+.github/ISSUE_TEMPLATE/feature_request.yml
+
+COLLABORATION DOCUMENTATION
+docs/collaboration/git-collaboration-workflow.md
+docs/reviews/route-logic-review-checklist.md
+docs/reviews/review-record-template.md
+docs/releases/release-policy.md
+docs/issue-tracking/issue-workflow.md
+
+CONFLICT DEMONSTRATION
+scripts/assessment10-git-conflict-demo.ps1
+evidence/assessment-10/git-conflict-demo/
+
+CONFLICT RESOLUTION RESULT
+RouteSphere Git Conflict Resolution Demonstration
+
+Scenario:
+Two branches changed the same shipment status line.
+
+Main branch:
+shipment_status=delivered
+
+Feature branch:
+shipment_status=in_transit
+
+Expected outcome:
+Git detected a content conflict.
+
+Resolution:
+The final file was manually resolved to:
+shipment_status=delivered
+
+Verification:
+The merge resolution was committed successfully.
+The demonstration repository has a clean working tree.
+
+This is an isolated demonstration repository.
+It does not modify the actual RouteSphere application database.

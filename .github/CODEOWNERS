@@ -1,0 +1,20 @@
+# Default repository ownership.
+* @1682003
+
+# Backend and database.
+/backend/ @1682003
+/backend/src/db/ @1682003
+/backend/src/config/ @1682003
+
+# Route optimization.
+/route-service/ @1682003
+
+# Tracking.
+/services/tracking/ @1682003
+
+# Frontend.
+/frontend/ @1682003
+
+# Infrastructure and governance.
+/compose.yaml @1682003
+/.github/ @1682003
