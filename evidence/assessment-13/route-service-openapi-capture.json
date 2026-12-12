@@ -1,0 +1,401 @@
+{
+    "openapi":  "3.1.0",
+    "info":  {
+                 "title":  "RouteSphere Route Optimization Service",
+                 "description":  "Bounded internal logistics optimization and data processing service.",
+                 "version":  "1.0.0"
+             },
+    "paths":  {
+                  "/health":  {
+                                  "get":  {
+                                              "summary":  "Health",
+                                              "operationId":  "health_health_get",
+                                              "responses":  {
+                                                                "200":  {
+                                                                            "description":  "Successful Response",
+                                                                            "content":  {
+                                                                                            "application/json":  {
+                                                                                                                     "schema":  {
+
+                                                                                                                                }
+                                                                                                                 }
+                                                                                        }
+                                                                        }
+                                                            }
+                                          }
+                              },
+                  "/ready":  {
+                                 "get":  {
+                                             "summary":  "Readiness",
+                                             "operationId":  "readiness_ready_get",
+                                             "responses":  {
+                                                               "200":  {
+                                                                           "description":  "Successful Response",
+                                                                           "content":  {
+                                                                                           "application/json":  {
+                                                                                                                    "schema":  {
+
+                                                                                                                               }
+                                                                                                                }
+                                                                                       }
+                                                                       }
+                                                           }
+                                         }
+                             },
+                  "/api/v1/routes/optimize":  {
+                                                  "post":  {
+                                                               "summary":  "Optimize",
+                                                               "operationId":  "optimize_api_v1_routes_optimize_post",
+                                                               "parameters":  [
+                                                                                  {
+                                                                                      "name":  "X-Service-Token",
+                                                                                      "in":  "header",
+                                                                                      "required":  false,
+                                                                                      "schema":  {
+                                                                                                     "anyOf":  [
+                                                                                                                   {
+                                                                                                                       "type":  "string"
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "type":  "null"
+                                                                                                                   }
+                                                                                                               ],
+                                                                                                     "title":  "X-Service-Token"
+                                                                                                 }
+                                                                                  },
+                                                                                  {
+                                                                                      "name":  "X-Service-Key",
+                                                                                      "in":  "header",
+                                                                                      "required":  false,
+                                                                                      "schema":  {
+                                                                                                     "anyOf":  [
+                                                                                                                   {
+                                                                                                                       "type":  "string"
+                                                                                                                   },
+                                                                                                                   {
+                                                                                                                       "type":  "null"
+                                                                                                                   }
+                                                                                                               ],
+                                                                                                     "title":  "X-Service-Key"
+                                                                                                 }
+                                                                                  }
+                                                                              ],
+                                                               "requestBody":  {
+                                                                                   "required":  true,
+                                                                                   "content":  {
+                                                                                                   "application/json":  {
+                                                                                                                            "schema":  {
+                                                                                                                                           "type":  "object",
+                                                                                                                                           "additionalProperties":  true,
+                                                                                                                                           "title":  "Payload"
+                                                                                                                                       }
+                                                                                                                        }
+                                                                                               }
+                                                                               },
+                                                               "responses":  {
+                                                                                 "200":  {
+                                                                                             "description":  "Successful Response",
+                                                                                             "content":  {
+                                                                                                             "application/json":  {
+                                                                                                                                      "schema":  {
+
+                                                                                                                                                 }
+                                                                                                                                  }
+                                                                                                         }
+                                                                                         },
+                                                                                 "422":  {
+                                                                                             "description":  "Validation Error",
+                                                                                             "content":  {
+                                                                                                             "application/json":  {
+                                                                                                                                      "schema":  {
+                                                                                                                                                     "$ref":  "#/components/schemas/HTTPValidationError"
+                                                                                                                                                 }
+                                                                                                                                  }
+                                                                                                         }
+                                                                                         }
+                                                                             }
+                                                           }
+                                              },
+                  "/api/v1/pipeline/process":  {
+                                                   "post":  {
+                                                                "summary":  "Process Pipeline",
+                                                                "operationId":  "process_pipeline_api_v1_pipeline_process_post",
+                                                                "parameters":  [
+                                                                                   {
+                                                                                       "name":  "X-Service-Token",
+                                                                                       "in":  "header",
+                                                                                       "required":  false,
+                                                                                       "schema":  {
+                                                                                                      "anyOf":  [
+                                                                                                                    {
+                                                                                                                        "type":  "string"
+                                                                                                                    },
+                                                                                                                    {
+                                                                                                                        "type":  "null"
+                                                                                                                    }
+                                                                                                                ],
+                                                                                                      "title":  "X-Service-Token"
+                                                                                                  }
+                                                                                   },
+                                                                                   {
+                                                                                       "name":  "X-Service-Key",
+                                                                                       "in":  "header",
+                                                                                       "required":  false,
+                                                                                       "schema":  {
+                                                                                                      "anyOf":  [
+                                                                                                                    {
+                                                                                                                        "type":  "string"
+                                                                                                                    },
+                                                                                                                    {
+                                                                                                                        "type":  "null"
+                                                                                                                    }
+                                                                                                                ],
+                                                                                                      "title":  "X-Service-Key"
+                                                                                                  }
+                                                                                   }
+                                                                               ],
+                                                                "requestBody":  {
+                                                                                    "required":  true,
+                                                                                    "content":  {
+                                                                                                    "application/json":  {
+                                                                                                                             "schema":  {
+                                                                                                                                            "type":  "object",
+                                                                                                                                            "additionalProperties":  true,
+                                                                                                                                            "title":  "Payload"
+                                                                                                                                        }
+                                                                                                                         }
+                                                                                                }
+                                                                                },
+                                                                "responses":  {
+                                                                                  "200":  {
+                                                                                              "description":  "Successful Response",
+                                                                                              "content":  {
+                                                                                                              "application/json":  {
+                                                                                                                                       "schema":  {
+
+                                                                                                                                                  }
+                                                                                                                                   }
+                                                                                                          }
+                                                                                          },
+                                                                                  "422":  {
+                                                                                              "description":  "Validation Error",
+                                                                                              "content":  {
+                                                                                                              "application/json":  {
+                                                                                                                                       "schema":  {
+                                                                                                                                                      "$ref":  "#/components/schemas/HTTPValidationError"
+                                                                                                                                                  }
+                                                                                                                                   }
+                                                                                                          }
+                                                                                          }
+                                                                              }
+                                                            }
+                                               },
+                  "/api/v1/ingestion/batches":  {
+                                                    "post":  {
+                                                                 "summary":  "Ingest",
+                                                                 "operationId":  "ingest_api_v1_ingestion_batches_post",
+                                                                 "parameters":  [
+                                                                                    {
+                                                                                        "name":  "X-Service-Token",
+                                                                                        "in":  "header",
+                                                                                        "required":  false,
+                                                                                        "schema":  {
+                                                                                                       "anyOf":  [
+                                                                                                                     {
+                                                                                                                         "type":  "string"
+                                                                                                                     },
+                                                                                                                     {
+                                                                                                                         "type":  "null"
+                                                                                                                     }
+                                                                                                                 ],
+                                                                                                       "title":  "X-Service-Token"
+                                                                                                   }
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  "X-Service-Key",
+                                                                                        "in":  "header",
+                                                                                        "required":  false,
+                                                                                        "schema":  {
+                                                                                                       "anyOf":  [
+                                                                                                                     {
+                                                                                                                         "type":  "string"
+                                                                                                                     },
+                                                                                                                     {
+                                                                                                                         "type":  "null"
+                                                                                                                     }
+                                                                                                                 ],
+                                                                                                       "title":  "X-Service-Key"
+                                                                                                   }
+                                                                                    }
+                                                                                ],
+                                                                 "requestBody":  {
+                                                                                     "required":  true,
+                                                                                     "content":  {
+                                                                                                     "application/json":  {
+                                                                                                                              "schema":  {
+                                                                                                                                             "$ref":  "#/components/schemas/IngestionBatchRequest"
+                                                                                                                                         }
+                                                                                                                          }
+                                                                                                 }
+                                                                                 },
+                                                                 "responses":  {
+                                                                                   "200":  {
+                                                                                               "description":  "Successful Response",
+                                                                                               "content":  {
+                                                                                                               "application/json":  {
+                                                                                                                                        "schema":  {
+                                                                                                                                                       "$ref":  "#/components/schemas/IngestionBatchResponse"
+                                                                                                                                                   }
+                                                                                                                                    }
+                                                                                                           }
+                                                                                           },
+                                                                                   "422":  {
+                                                                                               "description":  "Validation Error",
+                                                                                               "content":  {
+                                                                                                               "application/json":  {
+                                                                                                                                        "schema":  {
+                                                                                                                                                       "$ref":  "#/components/schemas/HTTPValidationError"
+                                                                                                                                                   }
+                                                                                                                                    }
+                                                                                                           }
+                                                                                           }
+                                                                               }
+                                                             }
+                                                }
+              },
+    "components":  {
+                       "schemas":  {
+                                       "HTTPValidationError":  {
+                                                                   "properties":  {
+                                                                                      "detail":  {
+                                                                                                     "items":  {
+                                                                                                                   "$ref":  "#/components/schemas/ValidationError"
+                                                                                                               },
+                                                                                                     "type":  "array",
+                                                                                                     "title":  "Detail"
+                                                                                                 }
+                                                                                  },
+                                                                   "type":  "object",
+                                                                   "title":  "HTTPValidationError"
+                                                               },
+                                       "IngestionBatchRequest":  {
+                                                                     "properties":  {
+                                                                                        "batch_id":  {
+                                                                                                         "type":  "string",
+                                                                                                         "maxLength":  80,
+                                                                                                         "minLength":  1,
+                                                                                                         "title":  "Batch Id"
+                                                                                                     },
+                                                                                        "records":  {
+                                                                                                        "items":  {
+                                                                                                                      "additionalProperties":  true,
+                                                                                                                      "type":  "object"
+                                                                                                                  },
+                                                                                                        "type":  "array",
+                                                                                                        "maxItems":  500,
+                                                                                                        "minItems":  1,
+                                                                                                        "title":  "Records"
+                                                                                                    }
+                                                                                    },
+                                                                     "additionalProperties":  false,
+                                                                     "type":  "object",
+                                                                     "required":  [
+                                                                                      "batch_id",
+                                                                                      "records"
+                                                                                  ],
+                                                                     "title":  "IngestionBatchRequest"
+                                                                 },
+                                       "IngestionBatchResponse":  {
+                                                                      "properties":  {
+                                                                                         "batch_id":  {
+                                                                                                          "type":  "string",
+                                                                                                          "title":  "Batch Id"
+                                                                                                      },
+                                                                                         "dataset_version":  {
+                                                                                                                 "type":  "string",
+                                                                                                                 "title":  "Dataset Version"
+                                                                                                             },
+                                                                                         "received":  {
+                                                                                                          "type":  "integer",
+                                                                                                          "title":  "Received"
+                                                                                                      },
+                                                                                         "processed":  {
+                                                                                                           "type":  "integer",
+                                                                                                           "title":  "Processed"
+                                                                                                       },
+                                                                                         "duplicate_count":  {
+                                                                                                                 "type":  "integer",
+                                                                                                                 "title":  "Duplicate Count"
+                                                                                                             },
+                                                                                         "failed_count":  {
+                                                                                                              "type":  "integer",
+                                                                                                              "title":  "Failed Count"
+                                                                                                          },
+                                                                                         "chunk_count":  {
+                                                                                                             "type":  "integer",
+                                                                                                             "title":  "Chunk Count"
+                                                                                                         },
+                                                                                         "resumed":  {
+                                                                                                         "type":  "boolean",
+                                                                                                         "title":  "Resumed"
+                                                                                                     },
+                                                                                         "failures":  {
+                                                                                                          "items":  {
+                                                                                                                        "additionalProperties":  true,
+                                                                                                                        "type":  "object"
+                                                                                                                    },
+                                                                                                          "type":  "array",
+                                                                                                          "title":  "Failures"
+                                                                                                      }
+                                                                                     },
+                                                                      "additionalProperties":  false,
+                                                                      "type":  "object",
+                                                                      "required":  [
+                                                                                       "batch_id",
+                                                                                       "dataset_version",
+                                                                                       "received",
+                                                                                       "processed",
+                                                                                       "duplicate_count",
+                                                                                       "failed_count",
+                                                                                       "chunk_count",
+                                                                                       "resumed",
+                                                                                       "failures"
+                                                                                   ],
+                                                                      "title":  "IngestionBatchResponse"
+                                                                  },
+                                       "ValidationError":  {
+                                                               "properties":  {
+                                                                                  "loc":  {
+                                                                                              "items":  {
+                                                                                                            "anyOf":  [
+                                                                                                                          {
+                                                                                                                              "type":  "string"
+                                                                                                                          },
+                                                                                                                          {
+                                                                                                                              "type":  "integer"
+                                                                                                                          }
+                                                                                                                      ]
+                                                                                                        },
+                                                                                              "type":  "array",
+                                                                                              "title":  "Location"
+                                                                                          },
+                                                                                  "msg":  {
+                                                                                              "type":  "string",
+                                                                                              "title":  "Message"
+                                                                                          },
+                                                                                  "type":  {
+                                                                                               "type":  "string",
+                                                                                               "title":  "Error Type"
+                                                                                           }
+                                                                              },
+                                                               "type":  "object",
+                                                               "required":  [
+                                                                                "loc",
+                                                                                "msg",
+                                                                                "type"
+                                                                            ],
+                                                               "title":  "ValidationError"
+                                                           }
+                                   }
+                   }
+}

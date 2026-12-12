@@ -1,214 +1,1546 @@
 ﻿{
-  "openapi": "3.1.0",
-  "info": {
-    "title": "RouteSphere Logistics API",
-    "version": "1.0.0",
-    "description": "API inventory for RouteSphere logistics, shipment, dispatch, tracking and document workflows. Confirm request schemas against the implementation before integrating external clients."
-  },
-  "servers": [
-    {
-      "url": "http://localhost:14010",
-      "description": "Local backend"
-    }
-  ],
-  "tags": [
-    { "name": "Health" },
-    { "name": "Authentication" },
-    { "name": "Shipments" },
-    { "name": "Fleet" },
-    { "name": "Drivers" },
-    { "name": "Tracking" },
-    { "name": "Documents" },
-    { "name": "Dispatch" },
-    { "name": "Integrations" }
-  ],
-  "paths": {
-    "/api/v1/db/health": {
-      "get": {
-        "tags": ["Health"],
-        "summary": "Database health",
-        "responses": {
-          "200": { "description": "Health information" },
-          "503": { "description": "Database unavailable" }
-        }
-      }
-    },
-    "/api/v1/auth/login": {
-      "post": {
-        "tags": ["Authentication"],
-        "summary": "Authenticate a user",
-        "responses": {
-          "200": { "description": "Authentication response" },
-          "400": { "description": "Invalid request" },
-          "401": { "description": "Authentication failed" }
-        }
-      }
-    },
-    "/api/v1/auth/refresh": {
-      "post": {
-        "tags": ["Authentication"],
-        "summary": "Refresh authentication",
-        "responses": {
-          "200": { "description": "Refreshed authentication response" },
-          "401": { "description": "Invalid refresh credentials" }
-        }
-      }
-    },
-    "/api/v1/auth/logout": {
-      "post": {
-        "tags": ["Authentication"],
-        "summary": "Log out",
-        "security": [{ "bearerAuth": [] }],
-        "responses": {
-          "200": { "description": "Logout result" },
-          "401": { "description": "Unauthorized" }
-        }
-      }
-    },
-    "/api/v1/auth/me": {
-      "get": {
-        "tags": ["Authentication"],
-        "summary": "Get current authenticated user",
-        "security": [{ "bearerAuth": [] }],
-        "responses": {
-          "200": { "description": "Current user" },
-          "401": { "description": "Unauthorized" }
-        }
-      }
-    },
-    "/api/v1/shipments": {
-      "get": {
-        "tags": ["Shipments"],
-        "summary": "List shipments",
-        "responses": {
-          "200": { "description": "Shipment collection" }
-        }
-      },
-      "post": {
-        "tags": ["Shipments"],
-        "summary": "Create a shipment",
-        "responses": {
-          "201": { "description": "Shipment created" },
-          "400": { "description": "Invalid shipment data" }
-        }
-      }
-    },
-    "/api/v1/shipments/{id}": {
-      "get": {
-        "tags": ["Shipments"],
-        "summary": "Get shipment by ID",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string" }
-          }
-        ],
-        "responses": {
-          "200": { "description": "Shipment details" },
-          "404": { "description": "Shipment not found" }
-        }
-      }
-    },
-    "/api/v1/shipments/{id}/status": {
-      "patch": {
-        "tags": ["Shipments"],
-        "summary": "Update shipment status",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": { "type": "string" }
-          }
-        ],
-        "responses": {
-          "200": { "description": "Status updated" },
-          "400": { "description": "Invalid status" },
-          "404": { "description": "Shipment not found" }
-        }
-      }
-    },
-    "/api/v1/fleet": {
-      "get": {
-        "tags": ["Fleet"],
-        "summary": "List fleet vehicles",
-        "responses": {
-          "200": { "description": "Fleet collection" }
-        }
-      }
-    },
-    "/api/v1/drivers": {
-      "get": {
-        "tags": ["Drivers"],
-        "summary": "List drivers",
-        "responses": {
-          "200": { "description": "Driver collection" }
-        }
-      }
-    },
-    "/api/v1/shipments/{id}/tracking": {
-      "get": {
-        "tags": ["Tracking"],
-        "summary": "Get shipment tracking history",
-        "responses": {
-          "200": { "description": "Tracking history" }
-        }
-      },
-      "post": {
-        "tags": ["Tracking"],
-        "summary": "Create shipment tracking event",
-        "responses": {
-          "201": { "description": "Tracking event created" },
-          "400": { "description": "Invalid event" }
-        }
-      }
-    },
-    "/api/v1/documents": {
-      "get": {
-        "tags": ["Documents"],
-        "summary": "List documents",
-        "responses": {
-          "200": { "description": "Document collection" }
-        }
-      },
-      "post": {
-        "tags": ["Documents"],
-        "summary": "Create document",
-        "responses": {
-          "201": { "description": "Document created" },
-          "400": { "description": "Invalid document" }
-        }
-      }
-    },
-    "/api/v1/retrieval/search": {
-      "post": {
-        "tags": ["Documents"],
-        "summary": "Search indexed document content",
-        "responses": {
-          "200": { "description": "Retrieval results" },
-          "400": { "description": "Invalid search request" }
-        }
-      }
-    },
-    "/api/v1/dispatch": {
-      "get": {
-        "tags": ["Dispatch"],
-        "summary": "Dispatch route group",
-        "responses": {
-          "200": { "description": "Dispatch response" }
-        }
-      }
-    }
-  },
-  "components": {
-    "securitySchemes": {
-      "bearerAuth": {
-        "type": "http",
-        "scheme": "bearer",
-        "bearerFormat": "JWT"
-      }
-    }
-  }
+    "servers":  [
+                    {
+                        "url":  "http://localhost:14010",
+                        "description":  "Local Docker backend"
+                    }
+                ],
+    "paths":  {
+                  "/api/v1/db/maintenance":  {
+                                                 "get":  {
+                                                             "summary":  "Tenant Database and Logistics: get /api/v1/db/maintenance",
+                                                             "tags":  [
+                                                                          "Tenant Database and Logistics"
+                                                                      ],
+                                                             "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                             "security":  [
+                                                                              {
+                                                                                  "bearerAuth":  [
+
+                                                                                                 ]
+                                                                              }
+                                                                          ],
+                                                             "responses":  {
+                                                                               "500":  {
+                                                                                           "description":  "Unexpected server error."
+                                                                                       },
+                                                                               "403":  {
+                                                                                           "description":  "Forbidden by authorization policy, where applicable."
+                                                                                       },
+                                                                               "401":  {
+                                                                                           "description":  "Authentication or internal authorization required."
+                                                                                       },
+                                                                               "400":  {
+                                                                                           "description":  "Invalid request, where applicable."
+                                                                                       },
+                                                                               "404":  {
+                                                                                           "description":  "Resource not found, where applicable."
+                                                                                       },
+                                                                               "200":  {
+                                                                                           "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                       }
+                                                                           }
+                                                         }
+                                             },
+                  "/api/v1/ai/tools":  {
+                                           "get":  {
+                                                       "summary":  "AI Tools: get /api/v1/ai/tools",
+                                                       "tags":  [
+                                                                    "AI Tools"
+                                                                ],
+                                                       "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                       "security":  [
+                                                                        {
+                                                                            "bearerAuth":  [
+
+                                                                                           ]
+                                                                        }
+                                                                    ],
+                                                       "responses":  {
+                                                                         "500":  {
+                                                                                     "description":  "Unexpected server error."
+                                                                                 },
+                                                                         "403":  {
+                                                                                     "description":  "Forbidden by authorization policy, where applicable."
+                                                                                 },
+                                                                         "401":  {
+                                                                                     "description":  "Authentication or internal authorization required."
+                                                                                 },
+                                                                         "400":  {
+                                                                                     "description":  "Invalid request, where applicable."
+                                                                                 },
+                                                                         "404":  {
+                                                                                     "description":  "Resource not found, where applicable."
+                                                                                 },
+                                                                         "200":  {
+                                                                                     "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                 }
+                                                                     }
+                                                   }
+                                       },
+                  "/api/v1/integrations/shipping-labels":  {
+                                                               "post":  {
+                                                                            "summary":  "Integrations: post /api/v1/integrations/shipping-labels",
+                                                                            "tags":  [
+                                                                                         "Integrations"
+                                                                                     ],
+                                                                            "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                            "security":  [
+                                                                                             {
+                                                                                                 "bearerAuth":  [
+
+                                                                                                                ]
+                                                                                             }
+                                                                                         ],
+                                                                            "responses":  {
+                                                                                              "500":  {
+                                                                                                          "description":  "Unexpected server error."
+                                                                                                      },
+                                                                                              "403":  {
+                                                                                                          "description":  "Forbidden by authorization policy, where applicable."
+                                                                                                      },
+                                                                                              "401":  {
+                                                                                                          "description":  "Authentication or internal authorization required."
+                                                                                                      },
+                                                                                              "400":  {
+                                                                                                          "description":  "Invalid request, where applicable."
+                                                                                                      },
+                                                                                              "404":  {
+                                                                                                          "description":  "Resource not found, where applicable."
+                                                                                                      },
+                                                                                              "200":  {
+                                                                                                          "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                                      }
+                                                                                          }
+                                                                        }
+                                                           },
+                  "/api/v1/dispatch/delayed/scan":  {
+                                                        "post":  {
+                                                                     "summary":  "Dispatch: post /api/v1/dispatch/delayed/scan",
+                                                                     "tags":  [
+                                                                                  "Dispatch"
+                                                                              ],
+                                                                     "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                     "security":  [
+                                                                                      {
+                                                                                          "bearerAuth":  [
+
+                                                                                                         ]
+                                                                                      }
+                                                                                  ],
+                                                                     "responses":  {
+                                                                                       "500":  {
+                                                                                                   "description":  "Unexpected server error."
+                                                                                               },
+                                                                                       "403":  {
+                                                                                                   "description":  "Forbidden by authorization policy, where applicable."
+                                                                                               },
+                                                                                       "401":  {
+                                                                                                   "description":  "Authentication or internal authorization required."
+                                                                                               },
+                                                                                       "400":  {
+                                                                                                   "description":  "Invalid request, where applicable."
+                                                                                               },
+                                                                                       "404":  {
+                                                                                                   "description":  "Resource not found, where applicable."
+                                                                                               },
+                                                                                       "200":  {
+                                                                                                   "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                               }
+                                                                                   }
+                                                                 }
+                                                    },
+                  "/api/v1/db/documents/:id/ingest":  {
+                                                          "post":  {
+                                                                       "summary":  "Tenant Database and Logistics: post /api/v1/db/documents/:id/ingest",
+                                                                       "tags":  [
+                                                                                    "Tenant Database and Logistics"
+                                                                                ],
+                                                                       "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                       "security":  [
+                                                                                        {
+                                                                                            "bearerAuth":  [
+
+                                                                                                           ]
+                                                                                        }
+                                                                                    ],
+                                                                       "responses":  {
+                                                                                         "500":  {
+                                                                                                     "description":  "Unexpected server error."
+                                                                                                 },
+                                                                                         "403":  {
+                                                                                                     "description":  "Forbidden by authorization policy, where applicable."
+                                                                                                 },
+                                                                                         "401":  {
+                                                                                                     "description":  "Authentication or internal authorization required."
+                                                                                                 },
+                                                                                         "400":  {
+                                                                                                     "description":  "Invalid request, where applicable."
+                                                                                                 },
+                                                                                         "404":  {
+                                                                                                     "description":  "Resource not found, where applicable."
+                                                                                                 },
+                                                                                         "200":  {
+                                                                                                     "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                                 }
+                                                                                     }
+                                                                   }
+                                                      },
+                  "/api/v1/ai/assistant":  {
+                                               "post":  {
+                                                            "summary":  "AI Assistant: post /api/v1/ai/assistant",
+                                                            "tags":  [
+                                                                         "AI Assistant"
+                                                                     ],
+                                                            "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                            "security":  [
+                                                                             {
+                                                                                 "bearerAuth":  [
+
+                                                                                                ]
+                                                                             }
+                                                                         ],
+                                                            "responses":  {
+                                                                              "500":  {
+                                                                                          "description":  "Unexpected server error."
+                                                                                      },
+                                                                              "403":  {
+                                                                                          "description":  "Forbidden by authorization policy, where applicable."
+                                                                                      },
+                                                                              "401":  {
+                                                                                          "description":  "Authentication or internal authorization required."
+                                                                                      },
+                                                                              "400":  {
+                                                                                          "description":  "Invalid request, where applicable."
+                                                                                      },
+                                                                              "404":  {
+                                                                                          "description":  "Resource not found, where applicable."
+                                                                                      },
+                                                                              "200":  {
+                                                                                          "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                      }
+                                                                          }
+                                                        }
+                                           },
+                  "/api/v1/integrations/health":  {
+                                                      "get":  {
+                                                                  "summary":  "Integrations: get /api/v1/integrations/health",
+                                                                  "tags":  [
+                                                                               "Integrations"
+                                                                           ],
+                                                                  "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                  "responses":  {
+                                                                                    "500":  {
+                                                                                                "description":  "Unexpected server error."
+                                                                                            },
+                                                                                    "403":  {
+                                                                                                "description":  "Forbidden by authorization policy, where applicable."
+                                                                                            },
+                                                                                    "401":  {
+                                                                                                "description":  "Authentication or internal authorization required."
+                                                                                            },
+                                                                                    "400":  {
+                                                                                                "description":  "Invalid request, where applicable."
+                                                                                            },
+                                                                                    "404":  {
+                                                                                                "description":  "Resource not found, where applicable."
+                                                                                            },
+                                                                                    "200":  {
+                                                                                                "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                            }
+                                                                                }
+                                                              }
+                                                  },
+                  "/api/v1/auth/me":  {
+                                          "get":  {
+                                                      "summary":  "Authentication: get /api/v1/auth/me",
+                                                      "tags":  [
+                                                                   "Authentication"
+                                                               ],
+                                                      "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                      "security":  [
+                                                                       {
+                                                                           "bearerAuth":  [
+
+                                                                                          ]
+                                                                       }
+                                                                   ],
+                                                      "responses":  {
+                                                                        "500":  {
+                                                                                    "description":  "Unexpected server error."
+                                                                                },
+                                                                        "403":  {
+                                                                                    "description":  "Forbidden by authorization policy, where applicable."
+                                                                                },
+                                                                        "401":  {
+                                                                                    "description":  "Authentication or internal authorization required."
+                                                                                },
+                                                                        "400":  {
+                                                                                    "description":  "Invalid request, where applicable."
+                                                                                },
+                                                                        "404":  {
+                                                                                    "description":  "Resource not found, where applicable."
+                                                                                },
+                                                                        "200":  {
+                                                                                    "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                }
+                                                                    }
+                                                  }
+                                      },
+                  "/api/v1/ai/tools/execute":  {
+                                                   "post":  {
+                                                                "summary":  "AI Tools: post /api/v1/ai/tools/execute",
+                                                                "tags":  [
+                                                                             "AI Tools"
+                                                                         ],
+                                                                "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                "security":  [
+                                                                                 {
+                                                                                     "bearerAuth":  [
+
+                                                                                                    ]
+                                                                                 }
+                                                                             ],
+                                                                "responses":  {
+                                                                                  "500":  {
+                                                                                              "description":  "Unexpected server error."
+                                                                                          },
+                                                                                  "403":  {
+                                                                                              "description":  "Forbidden by authorization policy, where applicable."
+                                                                                          },
+                                                                                  "401":  {
+                                                                                              "description":  "Authentication or internal authorization required."
+                                                                                          },
+                                                                                  "400":  {
+                                                                                              "description":  "Invalid request, where applicable."
+                                                                                          },
+                                                                                  "404":  {
+                                                                                              "description":  "Resource not found, where applicable."
+                                                                                          },
+                                                                                  "200":  {
+                                                                                              "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                          }
+                                                                              }
+                                                            }
+                                               },
+                  "/api/v1/db/shipments/:id":  {
+                                                   "get":  {
+                                                               "summary":  "Tenant Database and Logistics: get /api/v1/db/shipments/:id",
+                                                               "tags":  [
+                                                                            "Tenant Database and Logistics"
+                                                                        ],
+                                                               "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                               "security":  [
+                                                                                {
+                                                                                    "bearerAuth":  [
+
+                                                                                                   ]
+                                                                                }
+                                                                            ],
+                                                               "responses":  {
+                                                                                 "500":  {
+                                                                                             "description":  "Unexpected server error."
+                                                                                         },
+                                                                                 "403":  {
+                                                                                             "description":  "Forbidden by authorization policy, where applicable."
+                                                                                         },
+                                                                                 "401":  {
+                                                                                             "description":  "Authentication or internal authorization required."
+                                                                                         },
+                                                                                 "400":  {
+                                                                                             "description":  "Invalid request, where applicable."
+                                                                                         },
+                                                                                 "404":  {
+                                                                                             "description":  "Resource not found, where applicable."
+                                                                                         },
+                                                                                 "200":  {
+                                                                                             "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                         }
+                                                                             }
+                                                           }
+                                               },
+                  "/api/v1/db/documents/:id/reindex":  {
+                                                           "post":  {
+                                                                        "summary":  "Tenant Database and Logistics: post /api/v1/db/documents/:id/reindex",
+                                                                        "tags":  [
+                                                                                     "Tenant Database and Logistics"
+                                                                                 ],
+                                                                        "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                        "security":  [
+                                                                                         {
+                                                                                             "bearerAuth":  [
+
+                                                                                                            ]
+                                                                                         }
+                                                                                     ],
+                                                                        "responses":  {
+                                                                                          "500":  {
+                                                                                                      "description":  "Unexpected server error."
+                                                                                                  },
+                                                                                          "403":  {
+                                                                                                      "description":  "Forbidden by authorization policy, where applicable."
+                                                                                                  },
+                                                                                          "401":  {
+                                                                                                      "description":  "Authentication or internal authorization required."
+                                                                                                  },
+                                                                                          "400":  {
+                                                                                                      "description":  "Invalid request, where applicable."
+                                                                                                  },
+                                                                                          "404":  {
+                                                                                                      "description":  "Resource not found, where applicable."
+                                                                                                  },
+                                                                                          "200":  {
+                                                                                                      "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                                  }
+                                                                                      }
+                                                                    }
+                                                       },
+                  "/api/v1/db/shipments/:id/tracking":  {
+                                                            "post":  {
+                                                                         "summary":  "Tenant Database and Logistics: post /api/v1/db/shipments/:id/tracking",
+                                                                         "tags":  [
+                                                                                      "Tenant Database and Logistics"
+                                                                                  ],
+                                                                         "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                         "security":  [
+                                                                                          {
+                                                                                              "bearerAuth":  [
+
+                                                                                                             ]
+                                                                                          }
+                                                                                      ],
+                                                                         "responses":  {
+                                                                                           "500":  {
+                                                                                                       "description":  "Unexpected server error."
+                                                                                                   },
+                                                                                           "403":  {
+                                                                                                       "description":  "Forbidden by authorization policy, where applicable."
+                                                                                                   },
+                                                                                           "401":  {
+                                                                                                       "description":  "Authentication or internal authorization required."
+                                                                                                   },
+                                                                                           "400":  {
+                                                                                                       "description":  "Invalid request, where applicable."
+                                                                                                   },
+                                                                                           "404":  {
+                                                                                                       "description":  "Resource not found, where applicable."
+                                                                                                   },
+                                                                                           "200":  {
+                                                                                                       "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                                   }
+                                                                                       }
+                                                                     },
+                                                            "get":  {
+                                                                        "summary":  "Tenant Database and Logistics: get /api/v1/db/shipments/:id/tracking",
+                                                                        "tags":  [
+                                                                                     "Tenant Database and Logistics"
+                                                                                 ],
+                                                                        "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                        "security":  [
+                                                                                         {
+                                                                                             "bearerAuth":  [
+
+                                                                                                            ]
+                                                                                         }
+                                                                                     ],
+                                                                        "responses":  {
+                                                                                          "500":  {
+                                                                                                      "description":  "Unexpected server error."
+                                                                                                  },
+                                                                                          "403":  {
+                                                                                                      "description":  "Forbidden by authorization policy, where applicable."
+                                                                                                  },
+                                                                                          "401":  {
+                                                                                                      "description":  "Authentication or internal authorization required."
+                                                                                                  },
+                                                                                          "400":  {
+                                                                                                      "description":  "Invalid request, where applicable."
+                                                                                                  },
+                                                                                          "404":  {
+                                                                                                      "description":  "Resource not found, where applicable."
+                                                                                                  },
+                                                                                          "200":  {
+                                                                                                      "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                                  }
+                                                                                      }
+                                                                    }
+                                                        },
+                  "/api/v1/db/routes/:shipmentId":  {
+                                                        "get":  {
+                                                                    "summary":  "Tenant Database and Logistics: get /api/v1/db/routes/:shipmentId",
+                                                                    "tags":  [
+                                                                                 "Tenant Database and Logistics"
+                                                                             ],
+                                                                    "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                    "security":  [
+                                                                                     {
+                                                                                         "bearerAuth":  [
+
+                                                                                                        ]
+                                                                                     }
+                                                                                 ],
+                                                                    "responses":  {
+                                                                                      "500":  {
+                                                                                                  "description":  "Unexpected server error."
+                                                                                              },
+                                                                                      "403":  {
+                                                                                                  "description":  "Forbidden by authorization policy, where applicable."
+                                                                                              },
+                                                                                      "401":  {
+                                                                                                  "description":  "Authentication or internal authorization required."
+                                                                                              },
+                                                                                      "400":  {
+                                                                                                  "description":  "Invalid request, where applicable."
+                                                                                              },
+                                                                                      "404":  {
+                                                                                                  "description":  "Resource not found, where applicable."
+                                                                                              },
+                                                                                      "200":  {
+                                                                                                  "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                              }
+                                                                                  }
+                                                                }
+                                                    },
+                  "/api/v1/dispatch/shipments/:id/status":  {
+                                                                "patch":  {
+                                                                              "summary":  "Dispatch: patch /api/v1/dispatch/shipments/:id/status",
+                                                                              "tags":  [
+                                                                                           "Dispatch"
+                                                                                       ],
+                                                                              "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                              "security":  [
+                                                                                               {
+                                                                                                   "bearerAuth":  [
+
+                                                                                                                  ]
+                                                                                               }
+                                                                                           ],
+                                                                              "responses":  {
+                                                                                                "500":  {
+                                                                                                            "description":  "Unexpected server error."
+                                                                                                        },
+                                                                                                "403":  {
+                                                                                                            "description":  "Forbidden by authorization policy, where applicable."
+                                                                                                        },
+                                                                                                "401":  {
+                                                                                                            "description":  "Authentication or internal authorization required."
+                                                                                                        },
+                                                                                                "400":  {
+                                                                                                            "description":  "Invalid request, where applicable."
+                                                                                                        },
+                                                                                                "404":  {
+                                                                                                            "description":  "Resource not found, where applicable."
+                                                                                                        },
+                                                                                                "200":  {
+                                                                                                            "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                                        }
+                                                                                            }
+                                                                          }
+                                                            },
+                  "/api/v1/db/fleet":  {
+                                           "get":  {
+                                                       "summary":  "Tenant Database and Logistics: get /api/v1/db/fleet",
+                                                       "tags":  [
+                                                                    "Tenant Database and Logistics"
+                                                                ],
+                                                       "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                       "security":  [
+                                                                        {
+                                                                            "bearerAuth":  [
+
+                                                                                           ]
+                                                                        }
+                                                                    ],
+                                                       "responses":  {
+                                                                         "500":  {
+                                                                                     "description":  "Unexpected server error."
+                                                                                 },
+                                                                         "403":  {
+                                                                                     "description":  "Forbidden by authorization policy, where applicable."
+                                                                                 },
+                                                                         "401":  {
+                                                                                     "description":  "Authentication or internal authorization required."
+                                                                                 },
+                                                                         "400":  {
+                                                                                     "description":  "Invalid request, where applicable."
+                                                                                 },
+                                                                         "404":  {
+                                                                                     "description":  "Resource not found, where applicable."
+                                                                                 },
+                                                                         "200":  {
+                                                                                     "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                 }
+                                                                     }
+                                                   }
+                                       },
+                  "/api/v1/db/shipments/:id/stops":  {
+                                                         "get":  {
+                                                                     "summary":  "Tenant Database and Logistics: get /api/v1/db/shipments/:id/stops",
+                                                                     "tags":  [
+                                                                                  "Tenant Database and Logistics"
+                                                                              ],
+                                                                     "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                     "security":  [
+                                                                                      {
+                                                                                          "bearerAuth":  [
+
+                                                                                                         ]
+                                                                                      }
+                                                                                  ],
+                                                                     "responses":  {
+                                                                                       "500":  {
+                                                                                                   "description":  "Unexpected server error."
+                                                                                               },
+                                                                                       "403":  {
+                                                                                                   "description":  "Forbidden by authorization policy, where applicable."
+                                                                                               },
+                                                                                       "401":  {
+                                                                                                   "description":  "Authentication or internal authorization required."
+                                                                                               },
+                                                                                       "400":  {
+                                                                                                   "description":  "Invalid request, where applicable."
+                                                                                               },
+                                                                                       "404":  {
+                                                                                                   "description":  "Resource not found, where applicable."
+                                                                                               },
+                                                                                       "200":  {
+                                                                                                   "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                               }
+                                                                                   }
+                                                                 }
+                                                     },
+                  "/api/v1/dispatch/health":  {
+                                                  "get":  {
+                                                              "summary":  "Dispatch: get /api/v1/dispatch/health",
+                                                              "tags":  [
+                                                                           "Dispatch"
+                                                                       ],
+                                                              "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                              "security":  [
+                                                                               {
+                                                                                   "bearerAuth":  [
+
+                                                                                                  ]
+                                                                               }
+                                                                           ],
+                                                              "responses":  {
+                                                                                "500":  {
+                                                                                            "description":  "Unexpected server error."
+                                                                                        },
+                                                                                "403":  {
+                                                                                            "description":  "Forbidden by authorization policy, where applicable."
+                                                                                        },
+                                                                                "401":  {
+                                                                                            "description":  "Authentication or internal authorization required."
+                                                                                        },
+                                                                                "400":  {
+                                                                                            "description":  "Invalid request, where applicable."
+                                                                                        },
+                                                                                "404":  {
+                                                                                            "description":  "Resource not found, where applicable."
+                                                                                        },
+                                                                                "200":  {
+                                                                                            "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                        }
+                                                                            }
+                                                          }
+                                              },
+                  "/api/v1/auth/login":  {
+                                             "post":  {
+                                                          "summary":  "Authentication: post /api/v1/auth/login",
+                                                          "tags":  [
+                                                                       "Authentication"
+                                                                   ],
+                                                          "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                          "responses":  {
+                                                                            "500":  {
+                                                                                        "description":  "Unexpected server error."
+                                                                                    },
+                                                                            "403":  {
+                                                                                        "description":  "Forbidden by authorization policy, where applicable."
+                                                                                    },
+                                                                            "401":  {
+                                                                                        "description":  "Authentication or internal authorization required."
+                                                                                    },
+                                                                            "400":  {
+                                                                                        "description":  "Invalid request, where applicable."
+                                                                                    },
+                                                                            "404":  {
+                                                                                        "description":  "Resource not found, where applicable."
+                                                                                    },
+                                                                            "200":  {
+                                                                                        "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                    }
+                                                                        }
+                                                      }
+                                         },
+                  "/api/v1/tracking/shipments/:shipmentId/latest":  {
+                                                                        "get":  {
+                                                                                    "summary":  "Tracking Proxy: get /api/v1/tracking/shipments/:shipmentId/latest",
+                                                                                    "tags":  [
+                                                                                                 "Tracking Proxy"
+                                                                                             ],
+                                                                                    "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                                    "security":  [
+                                                                                                     {
+                                                                                                         "bearerAuth":  [
+
+                                                                                                                        ]
+                                                                                                     }
+                                                                                                 ],
+                                                                                    "responses":  {
+                                                                                                      "500":  {
+                                                                                                                  "description":  "Unexpected server error."
+                                                                                                              },
+                                                                                                      "403":  {
+                                                                                                                  "description":  "Forbidden by authorization policy, where applicable."
+                                                                                                              },
+                                                                                                      "401":  {
+                                                                                                                  "description":  "Authentication or internal authorization required."
+                                                                                                              },
+                                                                                                      "400":  {
+                                                                                                                  "description":  "Invalid request, where applicable."
+                                                                                                              },
+                                                                                                      "404":  {
+                                                                                                                  "description":  "Resource not found, where applicable."
+                                                                                                              },
+                                                                                                      "200":  {
+                                                                                                                  "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                                              }
+                                                                                                  }
+                                                                                }
+                                                                    },
+                  "/api/v1/ai/status":  {
+                                            "get":  {
+                                                        "summary":  "AI Assistant: get /api/v1/ai/status",
+                                                        "tags":  [
+                                                                     "AI Assistant"
+                                                                 ],
+                                                        "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                        "security":  [
+                                                                         {
+                                                                             "bearerAuth":  [
+
+                                                                                            ]
+                                                                         }
+                                                                     ],
+                                                        "responses":  {
+                                                                          "500":  {
+                                                                                      "description":  "Unexpected server error."
+                                                                                  },
+                                                                          "403":  {
+                                                                                      "description":  "Forbidden by authorization policy, where applicable."
+                                                                                  },
+                                                                          "401":  {
+                                                                                      "description":  "Authentication or internal authorization required."
+                                                                                  },
+                                                                          "400":  {
+                                                                                      "description":  "Invalid request, where applicable."
+                                                                                  },
+                                                                          "404":  {
+                                                                                      "description":  "Resource not found, where applicable."
+                                                                                  },
+                                                                          "200":  {
+                                                                                      "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                  }
+                                                                      }
+                                                    }
+                                        },
+                  "/api/v1/integrations/notifications":  {
+                                                             "post":  {
+                                                                          "summary":  "Integrations: post /api/v1/integrations/notifications",
+                                                                          "tags":  [
+                                                                                       "Integrations"
+                                                                                   ],
+                                                                          "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                          "security":  [
+                                                                                           {
+                                                                                               "bearerAuth":  [
+
+                                                                                                              ]
+                                                                                           }
+                                                                                       ],
+                                                                          "responses":  {
+                                                                                            "500":  {
+                                                                                                        "description":  "Unexpected server error."
+                                                                                                    },
+                                                                                            "403":  {
+                                                                                                        "description":  "Forbidden by authorization policy, where applicable."
+                                                                                                    },
+                                                                                            "401":  {
+                                                                                                        "description":  "Authentication or internal authorization required."
+                                                                                                    },
+                                                                                            "400":  {
+                                                                                                        "description":  "Invalid request, where applicable."
+                                                                                                    },
+                                                                                            "404":  {
+                                                                                                        "description":  "Resource not found, where applicable."
+                                                                                                    },
+                                                                                            "200":  {
+                                                                                                        "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                                    }
+                                                                                        }
+                                                                      }
+                                                         },
+                  "/api/v1/integrations/history":  {
+                                                       "get":  {
+                                                                   "summary":  "Integrations: get /api/v1/integrations/history",
+                                                                   "tags":  [
+                                                                                "Integrations"
+                                                                            ],
+                                                                   "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                   "security":  [
+                                                                                    {
+                                                                                        "bearerAuth":  [
+
+                                                                                                       ]
+                                                                                    }
+                                                                                ],
+                                                                   "responses":  {
+                                                                                     "500":  {
+                                                                                                 "description":  "Unexpected server error."
+                                                                                             },
+                                                                                     "403":  {
+                                                                                                 "description":  "Forbidden by authorization policy, where applicable."
+                                                                                             },
+                                                                                     "401":  {
+                                                                                                 "description":  "Authentication or internal authorization required."
+                                                                                             },
+                                                                                     "400":  {
+                                                                                                 "description":  "Invalid request, where applicable."
+                                                                                             },
+                                                                                     "404":  {
+                                                                                                 "description":  "Resource not found, where applicable."
+                                                                                             },
+                                                                                     "200":  {
+                                                                                                 "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                             }
+                                                                                 }
+                                                               }
+                                                   },
+                  "/api/v1/tracking/events":  {
+                                                  "post":  {
+                                                               "summary":  "Tracking Proxy: post /api/v1/tracking/events",
+                                                               "tags":  [
+                                                                            "Tracking Proxy"
+                                                                        ],
+                                                               "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                               "security":  [
+                                                                                {
+                                                                                    "bearerAuth":  [
+
+                                                                                                   ]
+                                                                                }
+                                                                            ],
+                                                               "responses":  {
+                                                                                 "500":  {
+                                                                                             "description":  "Unexpected server error."
+                                                                                         },
+                                                                                 "403":  {
+                                                                                             "description":  "Forbidden by authorization policy, where applicable."
+                                                                                         },
+                                                                                 "401":  {
+                                                                                             "description":  "Authentication or internal authorization required."
+                                                                                         },
+                                                                                 "400":  {
+                                                                                             "description":  "Invalid request, where applicable."
+                                                                                         },
+                                                                                 "404":  {
+                                                                                             "description":  "Resource not found, where applicable."
+                                                                                         },
+                                                                                 "200":  {
+                                                                                             "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                         }
+                                                                             }
+                                                           }
+                                              },
+                  "/api/v1/auth/logout":  {
+                                              "post":  {
+                                                           "summary":  "Authentication: post /api/v1/auth/logout",
+                                                           "tags":  [
+                                                                        "Authentication"
+                                                                    ],
+                                                           "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                           "security":  [
+                                                                            {
+                                                                                "bearerAuth":  [
+
+                                                                                               ]
+                                                                            }
+                                                                        ],
+                                                           "responses":  {
+                                                                             "500":  {
+                                                                                         "description":  "Unexpected server error."
+                                                                                     },
+                                                                             "403":  {
+                                                                                         "description":  "Forbidden by authorization policy, where applicable."
+                                                                                     },
+                                                                             "401":  {
+                                                                                         "description":  "Authentication or internal authorization required."
+                                                                                     },
+                                                                             "400":  {
+                                                                                         "description":  "Invalid request, where applicable."
+                                                                                     },
+                                                                             "404":  {
+                                                                                         "description":  "Resource not found, where applicable."
+                                                                                     },
+                                                                             "200":  {
+                                                                                         "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                     }
+                                                                         }
+                                                       }
+                                          },
+                  "/api/v1/db/documents/:id/status":  {
+                                                          "patch":  {
+                                                                        "summary":  "Tenant Database and Logistics: patch /api/v1/db/documents/:id/status",
+                                                                        "tags":  [
+                                                                                     "Tenant Database and Logistics"
+                                                                                 ],
+                                                                        "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                        "security":  [
+                                                                                         {
+                                                                                             "bearerAuth":  [
+
+                                                                                                            ]
+                                                                                         }
+                                                                                     ],
+                                                                        "responses":  {
+                                                                                          "500":  {
+                                                                                                      "description":  "Unexpected server error."
+                                                                                                  },
+                                                                                          "403":  {
+                                                                                                      "description":  "Forbidden by authorization policy, where applicable."
+                                                                                                  },
+                                                                                          "401":  {
+                                                                                                      "description":  "Authentication or internal authorization required."
+                                                                                                  },
+                                                                                          "400":  {
+                                                                                                      "description":  "Invalid request, where applicable."
+                                                                                                  },
+                                                                                          "404":  {
+                                                                                                      "description":  "Resource not found, where applicable."
+                                                                                                  },
+                                                                                          "200":  {
+                                                                                                      "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                                  }
+                                                                                      }
+                                                                    }
+                                                      },
+                  "/api/v1/db/documents":  {
+                                               "post":  {
+                                                            "summary":  "Tenant Database and Logistics: post /api/v1/db/documents",
+                                                            "tags":  [
+                                                                         "Tenant Database and Logistics"
+                                                                     ],
+                                                            "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                            "security":  [
+                                                                             {
+                                                                                 "bearerAuth":  [
+
+                                                                                                ]
+                                                                             }
+                                                                         ],
+                                                            "responses":  {
+                                                                              "500":  {
+                                                                                          "description":  "Unexpected server error."
+                                                                                      },
+                                                                              "403":  {
+                                                                                          "description":  "Forbidden by authorization policy, where applicable."
+                                                                                      },
+                                                                              "401":  {
+                                                                                          "description":  "Authentication or internal authorization required."
+                                                                                      },
+                                                                              "400":  {
+                                                                                          "description":  "Invalid request, where applicable."
+                                                                                      },
+                                                                              "404":  {
+                                                                                          "description":  "Resource not found, where applicable."
+                                                                                      },
+                                                                              "200":  {
+                                                                                          "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                      }
+                                                                          }
+                                                        },
+                                               "get":  {
+                                                           "summary":  "Tenant Database and Logistics: get /api/v1/db/documents",
+                                                           "tags":  [
+                                                                        "Tenant Database and Logistics"
+                                                                    ],
+                                                           "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                           "security":  [
+                                                                            {
+                                                                                "bearerAuth":  [
+
+                                                                                               ]
+                                                                            }
+                                                                        ],
+                                                           "responses":  {
+                                                                             "500":  {
+                                                                                         "description":  "Unexpected server error."
+                                                                                     },
+                                                                             "403":  {
+                                                                                         "description":  "Forbidden by authorization policy, where applicable."
+                                                                                     },
+                                                                             "401":  {
+                                                                                         "description":  "Authentication or internal authorization required."
+                                                                                     },
+                                                                             "400":  {
+                                                                                         "description":  "Invalid request, where applicable."
+                                                                                     },
+                                                                             "404":  {
+                                                                                         "description":  "Resource not found, where applicable."
+                                                                                     },
+                                                                             "200":  {
+                                                                                         "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                     }
+                                                                         }
+                                                       }
+                                           },
+                  "/api/v1/db/tenant-context":  {
+                                                    "get":  {
+                                                                "summary":  "Tenant Database and Logistics: get /api/v1/db/tenant-context",
+                                                                "tags":  [
+                                                                             "Tenant Database and Logistics"
+                                                                         ],
+                                                                "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                "security":  [
+                                                                                 {
+                                                                                     "bearerAuth":  [
+
+                                                                                                    ]
+                                                                                 }
+                                                                             ],
+                                                                "responses":  {
+                                                                                  "500":  {
+                                                                                              "description":  "Unexpected server error."
+                                                                                          },
+                                                                                  "403":  {
+                                                                                              "description":  "Forbidden by authorization policy, where applicable."
+                                                                                          },
+                                                                                  "401":  {
+                                                                                              "description":  "Authentication or internal authorization required."
+                                                                                          },
+                                                                                  "400":  {
+                                                                                              "description":  "Invalid request, where applicable."
+                                                                                          },
+                                                                                  "404":  {
+                                                                                              "description":  "Resource not found, where applicable."
+                                                                                          },
+                                                                                  "200":  {
+                                                                                              "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                          }
+                                                                              }
+                                                            }
+                                                },
+                  "/api/v1/db/shipments/:id/delivery-proofs":  {
+                                                                   "post":  {
+                                                                                "summary":  "Tenant Database and Logistics: post /api/v1/db/shipments/:id/delivery-proofs",
+                                                                                "tags":  [
+                                                                                             "Tenant Database and Logistics"
+                                                                                         ],
+                                                                                "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                                "security":  [
+                                                                                                 {
+                                                                                                     "bearerAuth":  [
+
+                                                                                                                    ]
+                                                                                                 }
+                                                                                             ],
+                                                                                "responses":  {
+                                                                                                  "500":  {
+                                                                                                              "description":  "Unexpected server error."
+                                                                                                          },
+                                                                                                  "403":  {
+                                                                                                              "description":  "Forbidden by authorization policy, where applicable."
+                                                                                                          },
+                                                                                                  "401":  {
+                                                                                                              "description":  "Authentication or internal authorization required."
+                                                                                                          },
+                                                                                                  "400":  {
+                                                                                                              "description":  "Invalid request, where applicable."
+                                                                                                          },
+                                                                                                  "404":  {
+                                                                                                              "description":  "Resource not found, where applicable."
+                                                                                                          },
+                                                                                                  "200":  {
+                                                                                                              "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                                          }
+                                                                                              }
+                                                                            }
+                                                               },
+                  "/api/v1/dispatch/overview":  {
+                                                    "get":  {
+                                                                "summary":  "Dispatch: get /api/v1/dispatch/overview",
+                                                                "tags":  [
+                                                                             "Dispatch"
+                                                                         ],
+                                                                "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                "security":  [
+                                                                                 {
+                                                                                     "bearerAuth":  [
+
+                                                                                                    ]
+                                                                                 }
+                                                                             ],
+                                                                "responses":  {
+                                                                                  "500":  {
+                                                                                              "description":  "Unexpected server error."
+                                                                                          },
+                                                                                  "403":  {
+                                                                                              "description":  "Forbidden by authorization policy, where applicable."
+                                                                                          },
+                                                                                  "401":  {
+                                                                                              "description":  "Authentication or internal authorization required."
+                                                                                          },
+                                                                                  "400":  {
+                                                                                              "description":  "Invalid request, where applicable."
+                                                                                          },
+                                                                                  "404":  {
+                                                                                              "description":  "Resource not found, where applicable."
+                                                                                          },
+                                                                                  "200":  {
+                                                                                              "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                          }
+                                                                              }
+                                                            }
+                                                },
+                  "/api/v1/db/shipments":  {
+                                               "post":  {
+                                                            "summary":  "Tenant Database and Logistics: post /api/v1/db/shipments",
+                                                            "tags":  [
+                                                                         "Tenant Database and Logistics"
+                                                                     ],
+                                                            "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                            "security":  [
+                                                                             {
+                                                                                 "bearerAuth":  [
+
+                                                                                                ]
+                                                                             }
+                                                                         ],
+                                                            "responses":  {
+                                                                              "500":  {
+                                                                                          "description":  "Unexpected server error."
+                                                                                      },
+                                                                              "403":  {
+                                                                                          "description":  "Forbidden by authorization policy, where applicable."
+                                                                                      },
+                                                                              "401":  {
+                                                                                          "description":  "Authentication or internal authorization required."
+                                                                                      },
+                                                                              "400":  {
+                                                                                          "description":  "Invalid request, where applicable."
+                                                                                      },
+                                                                              "404":  {
+                                                                                          "description":  "Resource not found, where applicable."
+                                                                                      },
+                                                                              "200":  {
+                                                                                          "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                      }
+                                                                          }
+                                                        },
+                                               "get":  {
+                                                           "summary":  "Tenant Database and Logistics: get /api/v1/db/shipments",
+                                                           "tags":  [
+                                                                        "Tenant Database and Logistics"
+                                                                    ],
+                                                           "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                           "security":  [
+                                                                            {
+                                                                                "bearerAuth":  [
+
+                                                                                               ]
+                                                                            }
+                                                                        ],
+                                                           "responses":  {
+                                                                             "500":  {
+                                                                                         "description":  "Unexpected server error."
+                                                                                     },
+                                                                             "403":  {
+                                                                                         "description":  "Forbidden by authorization policy, where applicable."
+                                                                                     },
+                                                                             "401":  {
+                                                                                         "description":  "Authentication or internal authorization required."
+                                                                                     },
+                                                                             "400":  {
+                                                                                         "description":  "Invalid request, where applicable."
+                                                                                     },
+                                                                             "404":  {
+                                                                                         "description":  "Resource not found, where applicable."
+                                                                                     },
+                                                                             "200":  {
+                                                                                         "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                     }
+                                                                         }
+                                                       }
+                                           },
+                  "/api/v1/db/shipments/:id/status":  {
+                                                          "patch":  {
+                                                                        "summary":  "Tenant Database and Logistics: patch /api/v1/db/shipments/:id/status",
+                                                                        "tags":  [
+                                                                                     "Tenant Database and Logistics"
+                                                                                 ],
+                                                                        "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                        "security":  [
+                                                                                         {
+                                                                                             "bearerAuth":  [
+
+                                                                                                            ]
+                                                                                         }
+                                                                                     ],
+                                                                        "responses":  {
+                                                                                          "500":  {
+                                                                                                      "description":  "Unexpected server error."
+                                                                                                  },
+                                                                                          "403":  {
+                                                                                                      "description":  "Forbidden by authorization policy, where applicable."
+                                                                                                  },
+                                                                                          "401":  {
+                                                                                                      "description":  "Authentication or internal authorization required."
+                                                                                                  },
+                                                                                          "400":  {
+                                                                                                      "description":  "Invalid request, where applicable."
+                                                                                                  },
+                                                                                          "404":  {
+                                                                                                      "description":  "Resource not found, where applicable."
+                                                                                                  },
+                                                                                          "200":  {
+                                                                                                      "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                                  }
+                                                                                      }
+                                                                    }
+                                                      },
+                  "/api/v1/auth/refresh":  {
+                                               "post":  {
+                                                            "summary":  "Authentication: post /api/v1/auth/refresh",
+                                                            "tags":  [
+                                                                         "Authentication"
+                                                                     ],
+                                                            "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                            "responses":  {
+                                                                              "500":  {
+                                                                                          "description":  "Unexpected server error."
+                                                                                      },
+                                                                              "403":  {
+                                                                                          "description":  "Forbidden by authorization policy, where applicable."
+                                                                                      },
+                                                                              "401":  {
+                                                                                          "description":  "Authentication or internal authorization required."
+                                                                                      },
+                                                                              "400":  {
+                                                                                          "description":  "Invalid request, where applicable."
+                                                                                      },
+                                                                              "404":  {
+                                                                                          "description":  "Resource not found, where applicable."
+                                                                                      },
+                                                                              "200":  {
+                                                                                          "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                      }
+                                                                          }
+                                                        }
+                                           },
+                  "/api/v1/db/drivers":  {
+                                             "get":  {
+                                                         "summary":  "Tenant Database and Logistics: get /api/v1/db/drivers",
+                                                         "tags":  [
+                                                                      "Tenant Database and Logistics"
+                                                                  ],
+                                                         "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                         "security":  [
+                                                                          {
+                                                                              "bearerAuth":  [
+
+                                                                                             ]
+                                                                          }
+                                                                      ],
+                                                         "responses":  {
+                                                                           "500":  {
+                                                                                       "description":  "Unexpected server error."
+                                                                                   },
+                                                                           "403":  {
+                                                                                       "description":  "Forbidden by authorization policy, where applicable."
+                                                                                   },
+                                                                           "401":  {
+                                                                                       "description":  "Authentication or internal authorization required."
+                                                                                   },
+                                                                           "400":  {
+                                                                                       "description":  "Invalid request, where applicable."
+                                                                                   },
+                                                                           "404":  {
+                                                                                       "description":  "Resource not found, where applicable."
+                                                                                   },
+                                                                           "200":  {
+                                                                                       "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                   }
+                                                                       }
+                                                     }
+                                         },
+                  "/api/v1/integrations/geocode":  {
+                                                       "post":  {
+                                                                    "summary":  "Integrations: post /api/v1/integrations/geocode",
+                                                                    "tags":  [
+                                                                                 "Integrations"
+                                                                             ],
+                                                                    "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                    "security":  [
+                                                                                     {
+                                                                                         "bearerAuth":  [
+
+                                                                                                        ]
+                                                                                     }
+                                                                                 ],
+                                                                    "responses":  {
+                                                                                      "500":  {
+                                                                                                  "description":  "Unexpected server error."
+                                                                                              },
+                                                                                      "403":  {
+                                                                                                  "description":  "Forbidden by authorization policy, where applicable."
+                                                                                              },
+                                                                                      "401":  {
+                                                                                                  "description":  "Authentication or internal authorization required."
+                                                                                              },
+                                                                                      "400":  {
+                                                                                                  "description":  "Invalid request, where applicable."
+                                                                                              },
+                                                                                      "404":  {
+                                                                                                  "description":  "Resource not found, where applicable."
+                                                                                              },
+                                                                                      "200":  {
+                                                                                                  "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                              }
+                                                                                  }
+                                                                }
+                                                   },
+                  "/api/v1/db/documents/:id/chunks":  {
+                                                          "post":  {
+                                                                       "summary":  "Tenant Database and Logistics: post /api/v1/db/documents/:id/chunks",
+                                                                       "tags":  [
+                                                                                    "Tenant Database and Logistics"
+                                                                                ],
+                                                                       "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                       "security":  [
+                                                                                        {
+                                                                                            "bearerAuth":  [
+
+                                                                                                           ]
+                                                                                        }
+                                                                                    ],
+                                                                       "responses":  {
+                                                                                         "500":  {
+                                                                                                     "description":  "Unexpected server error."
+                                                                                                 },
+                                                                                         "403":  {
+                                                                                                     "description":  "Forbidden by authorization policy, where applicable."
+                                                                                                 },
+                                                                                         "401":  {
+                                                                                                     "description":  "Authentication or internal authorization required."
+                                                                                                 },
+                                                                                         "400":  {
+                                                                                                     "description":  "Invalid request, where applicable."
+                                                                                                 },
+                                                                                         "404":  {
+                                                                                                     "description":  "Resource not found, where applicable."
+                                                                                                 },
+                                                                                         "200":  {
+                                                                                                     "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                                 }
+                                                                                     }
+                                                                   }
+                                                      },
+                  "/api/v1/dispatch/events/process":  {
+                                                          "post":  {
+                                                                       "summary":  "Dispatch: post /api/v1/dispatch/events/process",
+                                                                       "tags":  [
+                                                                                    "Dispatch"
+                                                                                ],
+                                                                       "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                       "security":  [
+                                                                                        {
+                                                                                            "bearerAuth":  [
+
+                                                                                                           ]
+                                                                                        }
+                                                                                    ],
+                                                                       "responses":  {
+                                                                                         "500":  {
+                                                                                                     "description":  "Unexpected server error."
+                                                                                                 },
+                                                                                         "403":  {
+                                                                                                     "description":  "Forbidden by authorization policy, where applicable."
+                                                                                                 },
+                                                                                         "401":  {
+                                                                                                     "description":  "Authentication or internal authorization required."
+                                                                                                 },
+                                                                                         "400":  {
+                                                                                                     "description":  "Invalid request, where applicable."
+                                                                                                 },
+                                                                                         "404":  {
+                                                                                                     "description":  "Resource not found, where applicable."
+                                                                                                 },
+                                                                                         "200":  {
+                                                                                                     "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                                 }
+                                                                                     }
+                                                                   }
+                                                      },
+                  "/api/v1/db/retrieval/search":  {
+                                                      "post":  {
+                                                                   "summary":  "Tenant Database and Logistics: post /api/v1/db/retrieval/search",
+                                                                   "tags":  [
+                                                                                "Tenant Database and Logistics"
+                                                                            ],
+                                                                   "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                   "security":  [
+                                                                                    {
+                                                                                        "bearerAuth":  [
+
+                                                                                                       ]
+                                                                                    }
+                                                                                ],
+                                                                   "responses":  {
+                                                                                     "500":  {
+                                                                                                 "description":  "Unexpected server error."
+                                                                                             },
+                                                                                     "403":  {
+                                                                                                 "description":  "Forbidden by authorization policy, where applicable."
+                                                                                             },
+                                                                                     "401":  {
+                                                                                                 "description":  "Authentication or internal authorization required."
+                                                                                             },
+                                                                                     "400":  {
+                                                                                                 "description":  "Invalid request, where applicable."
+                                                                                             },
+                                                                                     "404":  {
+                                                                                                 "description":  "Resource not found, where applicable."
+                                                                                             },
+                                                                                     "200":  {
+                                                                                                 "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                             }
+                                                                                 }
+                                                               }
+                                                  },
+                  "/api/v1/dispatch/assignments":  {
+                                                       "post":  {
+                                                                    "summary":  "Dispatch: post /api/v1/dispatch/assignments",
+                                                                    "tags":  [
+                                                                                 "Dispatch"
+                                                                             ],
+                                                                    "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                    "security":  [
+                                                                                     {
+                                                                                         "bearerAuth":  [
+
+                                                                                                        ]
+                                                                                     }
+                                                                                 ],
+                                                                    "responses":  {
+                                                                                      "500":  {
+                                                                                                  "description":  "Unexpected server error."
+                                                                                              },
+                                                                                      "403":  {
+                                                                                                  "description":  "Forbidden by authorization policy, where applicable."
+                                                                                              },
+                                                                                      "401":  {
+                                                                                                  "description":  "Authentication or internal authorization required."
+                                                                                              },
+                                                                                      "400":  {
+                                                                                                  "description":  "Invalid request, where applicable."
+                                                                                              },
+                                                                                      "404":  {
+                                                                                                  "description":  "Resource not found, where applicable."
+                                                                                              },
+                                                                                      "200":  {
+                                                                                                  "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                              }
+                                                                                  }
+                                                                }
+                                                   },
+                  "/api/v1/tracking/shipments/:shipmentId/events":  {
+                                                                        "get":  {
+                                                                                    "summary":  "Tracking Proxy: get /api/v1/tracking/shipments/:shipmentId/events",
+                                                                                    "tags":  [
+                                                                                                 "Tracking Proxy"
+                                                                                             ],
+                                                                                    "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                                                    "security":  [
+                                                                                                     {
+                                                                                                         "bearerAuth":  [
+
+                                                                                                                        ]
+                                                                                                     }
+                                                                                                 ],
+                                                                                    "responses":  {
+                                                                                                      "500":  {
+                                                                                                                  "description":  "Unexpected server error."
+                                                                                                              },
+                                                                                                      "403":  {
+                                                                                                                  "description":  "Forbidden by authorization policy, where applicable."
+                                                                                                              },
+                                                                                                      "401":  {
+                                                                                                                  "description":  "Authentication or internal authorization required."
+                                                                                                              },
+                                                                                                      "400":  {
+                                                                                                                  "description":  "Invalid request, where applicable."
+                                                                                                              },
+                                                                                                      "404":  {
+                                                                                                                  "description":  "Resource not found, where applicable."
+                                                                                                              },
+                                                                                                      "200":  {
+                                                                                                                  "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                                              }
+                                                                                                  }
+                                                                                }
+                                                                    },
+                  "/api/v1/db/health":  {
+                                            "get":  {
+                                                        "summary":  "Tenant Database and Logistics: get /api/v1/db/health",
+                                                        "tags":  [
+                                                                     "Tenant Database and Logistics"
+                                                                 ],
+                                                        "description":  "Endpoint path and method extracted from the Express router source. Request and response schemas require implementation-level verification.",
+                                                        "security":  [
+                                                                         {
+                                                                             "bearerAuth":  [
+
+                                                                                            ]
+                                                                         }
+                                                                     ],
+                                                        "responses":  {
+                                                                          "500":  {
+                                                                                      "description":  "Unexpected server error."
+                                                                                  },
+                                                                          "403":  {
+                                                                                      "description":  "Forbidden by authorization policy, where applicable."
+                                                                                  },
+                                                                          "401":  {
+                                                                                      "description":  "Authentication or internal authorization required."
+                                                                                  },
+                                                                          "400":  {
+                                                                                      "description":  "Invalid request, where applicable."
+                                                                                  },
+                                                                          "404":  {
+                                                                                      "description":  "Resource not found, where applicable."
+                                                                                  },
+                                                                          "200":  {
+                                                                                      "description":  "Successful request. Confirm exact response structure in the implementation."
+                                                                                  }
+                                                                      }
+                                                    }
+                                        }
+              },
+    "components":  {
+                       "securitySchemes":  {
+                                               "bearerAuth":  {
+                                                                  "scheme":  "bearer",
+                                                                  "type":  "http",
+                                                                  "bearerFormat":  "JWT"
+                                                              }
+                                           }
+                   },
+    "openapi":  "3.1.0",
+    "info":  {
+                 "title":  "RouteSphere Express API — Verified Route Inventory",
+                 "description":  "Endpoint paths and HTTP methods extracted from the actual Express router source. This inventory is not a complete schema contract.",
+                 "version":  "1.0.0"
+             }
 }
