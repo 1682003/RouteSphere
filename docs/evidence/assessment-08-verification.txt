@@ -1,0 +1,100 @@
+# RouteSphere — Assessment 08 Verification Evidence
+
+Project: RouteSphere
+Platform: Orion LMS
+Assessment: 08 — Logistics Integrations
+Verification date: 12 December 2026
+
+## 1. Full backend test suite
+
+Command:
+npm test
+
+Result:
+- Total tests: 117
+- Passed: 117
+- Failed: 0
+- Cancelled: 0
+- Skipped: 0
+- Todo: 0
+
+Status: PASSED
+
+## 2. Targeted Assessment 08 tests
+
+Command:
+node --env-file=.env --test --test-concurrency=1 tests/integrations.integration.test.js tests/ai-tools.integration.test.js
+
+Result:
+- Total tests: 25
+- Passed: 25
+- Failed: 0
+
+Status: PASSED
+
+## 3. Security verification
+
+Verified:
+- Integration endpoints require authentication.
+- Integration roles are enforced.
+- Cross-tenant shipment references are rejected.
+- Integration history is tenant-scoped.
+- Integration operations table has RLS enabled.
+- Integration operations table has FORCE ROW LEVEL SECURITY enabled.
+- Runtime database role is not a superuser.
+- Runtime database role does not have BYPASSRLS.
+
+Status: PASSED
+
+## 4. API verification
+
+Verified:
+- Geocoding mock endpoint.
+- Notification simulation endpoint.
+- Shipping-label simulation endpoint.
+- Integration history endpoint.
+- Idempotency replay.
+- Idempotency conflict rejection.
+- Request validation.
+- Terminal shipment restrictions.
+- Controlled AI tool registry.
+- AI shipment lookup.
+- AI delayed shipment listing.
+- AI tool authorization and input validation.
+
+Status: PASSED
+
+## 5. Documentation and collection
+
+Created:
+- docs/assessments/ASSESSMENT_08_LOGISTICS_INTEGRATIONS.md
+- docs/postman/RouteSphere-Assessment-08.postman_collection.json
+
+Postman JSON parsing: PASSED
+
+Git whitespace validation:
+git diff --check
+
+Result: PASSED with a Git line-ending warning for backend/src/app.js.
+No whitespace errors were reported.
+
+## 6. Important implementation limitations
+
+The external providers are mocks:
+- Geocoding returns deterministic pseudo-coordinates.
+- Notifications are simulated and are not delivered.
+- Shipping labels are simulated and no real PDF or carrier label is generated.
+
+The AI implementation is a controlled, allow-listed, read-only tool gateway.
+It is not provider-native autonomous LLM function calling.
+
+## 7. Final status
+
+Assessment 08 implementation and automated verification:
+PASSED
+
+Git commit and push:
+PENDING
+
+Final assessment sign-off:
+PENDING final code review and repository commit.

@@ -1,0 +1,166 @@
+{
+  "info": {
+    "name": "RouteSphere - Assessment 08 Logistics Integrations",
+    "description": "Mock logistics integrations and controlled AI logistics tools.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "token",
+      "value": "REPLACE_WITH_ACCESS_TOKEN"
+    },
+    {
+      "key": "shipmentId",
+      "value": "REPLACE_WITH_TENANT_SHIPMENT_UUID"
+    }
+  ],
+  "item": [
+    {
+      "name": "Geocode Address",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "postman-geocode-001"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"address\": \"Indore, Madhya Pradesh, India\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/integrations/geocode"
+      }
+    },
+    {
+      "name": "Simulate Shipment Notification",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "postman-notification-001"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"shipmentId\": \"{{shipmentId}}\",\n  \"recipient\": \"customer@example.test\",\n  \"subject\": \"Shipment update\",\n  \"message\": \"Your shipment is being processed.\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/integrations/notifications"
+      }
+    },
+    {
+      "name": "Generate Simulated Shipping Label",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "postman-label-001"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"shipmentId\": \"{{shipmentId}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/integrations/shipping-labels"
+      }
+    },
+    {
+      "name": "Integration History",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/integrations/history"
+      }
+    },
+    {
+      "name": "List Controlled AI Tools",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/ai/tools"
+      }
+    },
+    {
+      "name": "Execute Shipment Lookup Tool",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tool\": \"shipment.lookup\",\n  \"input\": {\n    \"shipmentId\": \"{{shipmentId}}\"\n  }\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/ai/tools/execute"
+      }
+    },
+    {
+      "name": "List Delayed Shipments Tool",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tool\": \"shipment.list_delayed\",\n  \"input\": {\n    \"limit\": 10\n  }\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/ai/tools/execute"
+      }
+    }
+  ]
+}

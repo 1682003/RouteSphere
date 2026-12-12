@@ -14,8 +14,10 @@ import {
 import logisticsRoutes from "./modules/logistics.routes.js";
 import dispatchRoutes from "./modules/dispatch/dispatch.routes.js";
 import aiRoutes from "./modules/ai.routes.js";
+import aiToolsRoutes from "./modules/integrations/ai-tools.routes.js";
 import databaseRoutes from "./db/database.routes.js";
 import authRoutes from "./auth/auth.routes.js";
+import integrationsRoutes from "./modules/integrations/integrations.routes.js";
 
 import {
   authenticate,
@@ -92,6 +94,15 @@ export function createApp() {
 
   app.use("/api/v1/db", databaseRoutes);
 
+  // Authenticated tenant-scoped logistics integrations.
+  app.use("/api/v1/integrations", rateLimit({
+    windowMs: 60 * 1000,
+    limit: 30,
+    standardHeaders: "draft-8",
+    legacyHeaders: false
+  }));
+  app.use("/api/v1/integrations", integrationsRoutes);
+
   // Tenant-scoped PostgreSQL dispatch and event engine.
   app.use("/api/v1/dispatch", dispatchRoutes);
 
@@ -110,7 +121,8 @@ export function createApp() {
       if (
         req.path.startsWith("/auth") ||
         req.path.startsWith("/db") ||
-        req.path.startsWith("/ai")
+        req.path.startsWith("/ai") ||
+        req.path.startsWith("/integrations")
       ) {
         return next();
       }
@@ -124,6 +136,7 @@ export function createApp() {
     });
   }
 
+  app.use("/api/v1/ai", authenticate, aiToolsRoutes);
   app.use("/api/v1/ai", authenticate, aiRoutes);
 
   app.use("/api/v1/tracking", authenticate, trackingRoutes);
