@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: RouteSphere repository
+    url: https://github.com/1682003/RouteSphere
+    about: Review project documentation before opening an issue.

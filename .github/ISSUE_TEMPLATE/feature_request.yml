@@ -1,0 +1,42 @@
+name: Feature request
+description: Propose a RouteSphere improvement.
+title: "[FEATURE] "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem statement
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Fleet management
+        - Dispatch
+        - Route optimization
+        - Shipment tracking
+        - Authentication
+        - Reporting
+        - Infrastructure
+        - Other
+    validations:
+      required: true

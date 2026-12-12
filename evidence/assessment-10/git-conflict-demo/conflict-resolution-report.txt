@@ -1,0 +1,24 @@
+﻿RouteSphere Git Conflict Resolution Demonstration
+
+Scenario:
+Two branches changed the same shipment status line.
+
+Main branch:
+shipment_status=delivered
+
+Feature branch:
+shipment_status=in_transit
+
+Expected outcome:
+Git detected a content conflict.
+
+Resolution:
+The final file was manually resolved to:
+shipment_status=delivered
+
+Verification:
+The merge resolution was committed successfully.
+The demonstration repository has a clean working tree.
+
+This is an isolated demonstration repository.
+It does not modify the actual RouteSphere application database.
