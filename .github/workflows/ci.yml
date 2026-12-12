@@ -1,0 +1,442 @@
+name: RouteSphere CI Pipeline
+
+on:
+  push:
+    branches:
+      - master
+      - assessment/**
+  pull_request:
+    branches:
+      - master
+      - assessment/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: routesphere-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+
+  frontend:
+    name: Frontend lint, build and E2E
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Production build
+        run: npm run build
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run E2E tests
+        run: npm run test:e2e
+
+      - name: Upload Playwright evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-playwright-results
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+            frontend/evidence/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  backend:
+    name: Backend PostgreSQL integration tests
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: routesphere
+          POSTGRES_USER: routesphere_app
+          POSTGRES_PASSWORD: routesphere_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U routesphere_app -d routesphere"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    defaults:
+      run:
+        working-directory: backend
+
+    env:
+      NODE_ENV: test
+      PORT: 4000
+      DATABASE_ADMIN_URL: postgresql://routesphere_app:routesphere_ci_password@localhost:5432/routesphere
+      DATABASE_URL: postgresql://routesphere_app:routesphere_ci_password@localhost:5432/routesphere
+      JWT_ACCESS_SECRET: routesphere-ci-only-secret-key-not-for-production-2026
+      JWT_ISSUER: routesphere-api
+      JWT_AUDIENCE: routesphere-client
+      AI_PROVIDER: mock
+      EMBEDDING_PROVIDER: mock
+      AUTH_ALLOW_LEGACY_HEADERS: "false"
+      AUTH_ALLOW_LEGACY_API: "true"
+      TRACKING_SERVICE_URL: http://127.0.0.1:18010
+      TRACKING_SERVICE_API_KEY: routesphere-ci-tracking-token
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Create isolated CI environment
+        shell: bash
+        run: |
+          cat > .env <<'ENV'
+          NODE_ENV=test
+          PORT=4000
+          DATABASE_ADMIN_URL=postgresql://routesphere_app:routesphere_ci_password@localhost:5432/routesphere
+          DATABASE_URL=postgresql://routesphere_app:routesphere_ci_password@localhost:5432/routesphere
+          JWT_ACCESS_SECRET=routesphere-ci-only-secret-key-not-for-production-2026
+          JWT_ISSUER=routesphere-api
+          JWT_AUDIENCE=routesphere-client
+          AI_PROVIDER=mock
+          EMBEDDING_PROVIDER=mock
+          AUTH_ALLOW_LEGACY_HEADERS=false
+          AUTH_ALLOW_LEGACY_API=true
+          ENV
+
+      - name: Verify PostgreSQL
+        run: node -e "import('pg').then(async ({default:pg}) => { const c = new pg.Client({connectionString:process.env.DATABASE_ADMIN_URL}); await c.connect(); console.log((await c.query('SELECT version()')).rows[0].version); await c.end(); })"
+
+      - name: Provision restricted CI runtime role
+        run: |
+          node --input-type=module <<'NODE'
+          import pg from "pg";
+
+          const client = new pg.Client({
+            connectionString: process.env.DATABASE_ADMIN_URL
+          });
+
+          try {
+            await client.connect();
+
+            await client.query(`
+              DO $$
+              BEGIN
+                IF NOT EXISTS (
+                  SELECT 1 FROM pg_roles
+                  WHERE rolname = 'routesphere_runtime'
+                ) THEN
+                  CREATE ROLE routesphere_runtime
+                    LOGIN
+                    NOSUPERUSER
+                    NOCREATEDB
+                    NOCREATEROLE
+                    NOINHERIT
+                    NOREPLICATION
+                    NOBYPASSRLS;
+                END IF;
+              END
+              $$;
+            `);
+
+            await client.query(
+              "ALTER ROLE routesphere_runtime WITH LOGIN PASSWORD 'routesphere_runtime_ci_password' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS"
+            );
+
+            await client.query(
+              "GRANT USAGE ON SCHEMA public TO routesphere_runtime"
+            );
+
+            console.log("Restricted runtime role provisioned.");
+          } finally {
+            await client.end();
+          }
+          NODE
+
+      - name: Run database migrations
+        run: npm run db:migrate
+
+      - name: Grant runtime database permissions
+        run: |
+          node --input-type=module <<'NODE'
+          import pg from "pg";
+
+          const client = new pg.Client({
+            connectionString: process.env.DATABASE_ADMIN_URL
+          });
+
+          try {
+            await client.connect();
+
+            await client.query(`
+              GRANT SELECT, INSERT, UPDATE, DELETE
+              ON ALL TABLES IN SCHEMA public
+              TO routesphere_runtime
+            `);
+
+            await client.query(`
+              GRANT USAGE, SELECT, UPDATE
+              ON ALL SEQUENCES IN SCHEMA public
+              TO routesphere_runtime
+            `);
+
+            await client.query(`
+              ALTER DEFAULT PRIVILEGES
+              FOR ROLE routesphere_app
+              IN SCHEMA public
+              GRANT SELECT, INSERT, UPDATE, DELETE
+              ON TABLES TO routesphere_runtime
+            `);
+
+            await client.query(`
+              ALTER DEFAULT PRIVILEGES
+              FOR ROLE routesphere_app
+              IN SCHEMA public
+              GRANT USAGE, SELECT, UPDATE
+              ON SEQUENCES TO routesphere_runtime
+            `);
+
+            const identity = await client.query(`
+              SELECT rolname, rolsuper, rolbypassrls
+              FROM pg_roles
+              WHERE rolname = 'routesphere_runtime'
+            `);
+
+            console.table(identity.rows);
+
+            if (
+              identity.rows.length !== 1 ||
+              identity.rows[0].rolsuper ||
+              identity.rows[0].rolbypassrls
+            ) {
+              throw new Error("Runtime database role security verification failed.");
+            }
+          } finally {
+            await client.end();
+          }
+          NODE
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Start tracking service for backend integration tests
+        working-directory: .
+        env:
+          ENVIRONMENT: test
+          SERVICE_API_KEY: routesphere-ci-tracking-token
+          DATABASE_URL: postgresql://routesphere_runtime:routesphere_runtime_ci_password@localhost:5432/routesphere
+        run: |
+          python -m pip install -r services/tracking/requirements.txt
+          nohup python -m uvicorn app.main:app --app-dir services/tracking --host 127.0.0.1 --port 18010 >/tmp/routesphere-tracking-ci.log 2>&1 &
+          python - <<'PY'
+          import time
+          import urllib.request
+
+          url = "http://127.0.0.1:18010/health"
+          for attempt in range(30):
+              try:
+                  with urllib.request.urlopen(url, timeout=2) as response:
+                      if response.status == 200:
+                          print("Tracking service is healthy.")
+                          break
+              except Exception:
+                  time.sleep(2)
+          else:
+              print(open("/tmp/routesphere-tracking-ci.log").read())
+              raise SystemExit("Tracking service failed to become healthy.")
+          PY
+      - name: Run backend integration tests
+        env:
+          DATABASE_URL: postgresql://routesphere_runtime:routesphere_runtime_ci_password@localhost:5432/routesphere
+        run: npm run test:report
+
+
+  route-service:
+    name: Route optimization tests
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: route-service
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: route-service/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run tests
+        env:
+          ENVIRONMENT: test
+          ROUTE_SERVICE_TOKEN: routesphere-ci-test-token
+          PYTHONPATH: ${{ github.workspace }}/route-service:${{ github.workspace }}/route-service/src
+        run: pytest -v --junitxml=route-service-test-results.xml
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: route-service-test-results
+          path: route-service/route-service-test-results.xml
+          if-no-files-found: ignore
+
+  tracking-service:
+    name: Tracking service tests
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: services/tracking
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: services/tracking/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run tracking tests
+        env:
+          ENVIRONMENT: test
+          SERVICE_API_KEY: routesphere-ci-test-token
+          PYTHONPATH: ${{ github.workspace }}/services/tracking:${{ github.workspace }}/services/tracking/src
+        run: pytest -v --ignore=tests/test_database_integration.py --junitxml=tracking-test-results.xml
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tracking-test-results
+          path: services/tracking/tracking-test-results.xml
+          if-no-files-found: ignore
+
+  security:
+    name: Dependency security audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Audit backend dependencies
+        working-directory: backend
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Audit frontend dependencies
+        working-directory: frontend
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pip-audit
+        run: python -m pip install pip-audit
+
+      - name: Audit route service dependencies
+        run: pip-audit -r route-service/requirements.txt
+
+      - name: Audit tracking dependencies
+        run: pip-audit -r services/tracking/requirements.txt
+
+  docker:
+    name: Build Docker images
+    runs-on: ubuntu-latest
+    needs:
+      - frontend
+      - backend
+      - route-service
+      - tracking-service
+      - security
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: false
+          tags: routesphere-backend:ci
+
+      - name: Build frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: false
+          tags: routesphere-frontend:ci
+
+      - name: Build route service image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./route-service
+          push: false
+          tags: routesphere-route-service:ci
+
+      - name: Build tracking image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./services/tracking
+          push: false
+          tags: routesphere-tracking:ci
