@@ -1,3 +1,4 @@
+import trackingRoutes from "./modules/tracking.routes.js";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -120,6 +121,8 @@ export function createApp() {
   }
 
   app.use("/api/v1/ai", authenticate, aiRoutes);
+
+  app.use("/api/v1/tracking", authenticate, trackingRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

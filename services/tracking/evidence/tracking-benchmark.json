@@ -1,0 +1,31 @@
+{
+  "assessment": "RouteSphere Assessment 06",
+  "benchmark": "Tracking service health/readiness HTTP latency",
+  "timestamp_utc": "2026-12-12T02:56:35.998708+00:00",
+  "base_url": "http://127.0.0.1:8010",
+  "requests_per_endpoint": 100,
+  "endpoints": {
+    "health": {
+      "requests": 100,
+      "successes": 100,
+      "failures": 0,
+      "mean_ms": 3.972,
+      "median_ms": 2.553,
+      "p95_ms": 4.048,
+      "p99_ms": 18.762,
+      "min_ms": 1.732,
+      "max_ms": 112.491
+    },
+    "readiness": {
+      "requests": 100,
+      "successes": 100,
+      "failures": 0,
+      "mean_ms": 39.306,
+      "median_ms": 28.061,
+      "p95_ms": 108.614,
+      "p99_ms": 131.936,
+      "min_ms": 18.86,
+      "max_ms": 152.781
+    }
+  }
+}

@@ -26,3 +26,7 @@
 .vercel/
 *.backup
 !**/.env.example
+services/tracking/.env
+services/tracking/.venv/
+services/tracking/**/__pycache__/
+services/tracking/.pytest_cache/
